@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>IVST Oliva&Oliveira</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0d1117;--s1:#161b22;--s2:#1c2230;--s3:#242c3b;--b1:#21293a;--b2:#2d3a50;--b3:#3d4f6b;--t1:#e6edf3;--t2:#8b949e;--t3:#545d68;--acc:#3b82f6;--da:#ef4444;--db:#f59e0b;--dc:#10b981;--dd:#3b82f6;--de:#8b5cf6;--df:#06b6d4;--vb:#22c55e;--rb:#86efac;--md:#fbbf24;--al:#f97316;--va:#ef4444}
+body.light{--bg:#f0f4f8;--s1:#ffffff;--s2:#f4f7fb;--s3:#e8edf4;--b1:#dce3ed;--b2:#c5d0df;--b3:#a0b0c5;--t1:#0f1b2d;--t2:#4a5a6e;--t3:#7a8a9a;--acc:#2563eb}
+html{scroll-behavior:smooth}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;font-size:14px}
+#topbar{position:sticky;top:0;z-index:200;height:52px;background:rgba(13,17,23,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:12px;padding:0 20px}
+body.light #topbar{background:rgba(255,255,255,.96)}
+.logo{font-family:Syne,sans-serif;font-size:15px;font-weight:800;letter-spacing:1px;color:var(--acc);flex-shrink:0;line-height:1.1}
+.logo sub{display:block;font-size:9px;font-weight:400;letter-spacing:2px;color:var(--t2);font-family:Inter,sans-serif;margin-top:1px}
+#tbar-loc{font-size:11px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+.tbar-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
+#tbar-score{display:none;align-items:center;gap:6px;padding:3px 10px;border-radius:16px;border:1px solid var(--b2);background:var(--s2)}
+#tbar-score.show{display:flex}
+#tbar-sv{font-family:IBM Plex Mono,monospace;font-size:12px;font-weight:600}
+#pb-wrap{display:flex;align-items:center;gap:6px}
+#pb-lbl{font-family:IBM Plex Mono,monospace;font-size:10px;color:var(--t2)}
+#pb-track{width:60px;height:3px;background:var(--b2);border-radius:3px;overflow:hidden}
+#pb-fill{height:100%;background:var(--acc);border-radius:3px;transition:width .3s}
+.btn-theme{width:32px;height:32px;border-radius:8px;border:1px solid var(--b2);background:var(--s2);color:var(--t2);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.btn-excel-top{display:flex;align-items:center;gap:4px;padding:5px 12px;background:linear-gradient(135deg,#065f46,#047857);border:none;border-radius:7px;color:#fff;font-size:11px;font-weight:700;cursor:pointer;font-family:Inter,sans-serif;flex-shrink:0}
+#tabbar{background:var(--s1);border-bottom:1px solid var(--b1);display:flex;overflow-x:auto;padding:0 16px;position:sticky;top:52px;z-index:190}
+.tb{display:flex;align-items:center;gap:5px;padding:11px 13px;border:none;background:transparent;color:var(--t2);font-family:Inter,sans-serif;font-size:11px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0}
+.tb:hover{color:var(--t1)}
+.tb.on{color:var(--t1);border-bottom-color:var(--tc,var(--acc))}
+#content{padding:20px;max-width:980px;margin:0 auto}
+.panel{display:none}
+.panel.on{display:block}
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:20px;margin-bottom:14px}
+.card-hd{font-family:Syne,sans-serif;font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--t2);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.card-hd .dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.btn-primary{display:flex;align-items:center;gap:6px;padding:10px 20px;background:var(--acc);border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:Inter,sans-serif}
+.btn-xl{display:flex;align-items:center;gap:8px;padding:14px 24px;border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:Inter,sans-serif;flex:1;min-width:160px;justify-content:center}
+.btn-report{background:linear-gradient(135deg,#7c3aed,#5b21b6)}
+.btn-excel{background:linear-gradient(135deg,#065f46,#047857)}
+.fl{display:block;font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--t2);margin-bottom:4px}
+input,textarea,select{background:var(--s2);border:1.5px solid var(--b1);border-radius:7px;color:var(--t1);font-family:Inter,sans-serif;font-size:13px;outline:none;width:100%}
+input,select{padding:9px 11px}
+textarea{padding:9px 11px;resize:vertical;min-height:72px}
+select{cursor:pointer}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+input[type=number]{text-align:right}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg{display:flex;flex-direction:column}
+.geo-path{margin-top:12px;background:var(--s2);border:1px solid var(--b2);border-radius:7px;padding:10px 14px;font-size:13px;font-weight:600;color:var(--t1);display:none}
+.geo-path.show{display:block}
+.ic{background:var(--s2);border:1px solid var(--b1);border-radius:9px;margin-bottom:7px;overflow:hidden}
+.ih{display:flex;align-items:center;gap:9px;padding:10px 13px;cursor:pointer;user-select:none}
+.inum{width:22px;height:22px;border-radius:6px;flex-shrink:0;color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:IBM Plex Mono,monospace}
+.iname{flex:1;font-size:12px;font-weight:600;color:var(--t1)}
+.idesc{font-size:10px;color:var(--t2)}
+.ipills{display:flex;gap:4px;align-items:center;flex-shrink:0;flex-wrap:wrap}
+.pl{font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;font-family:IBM Plex Mono,monospace;white-space:nowrap}
+.pl-base{background:var(--s3);color:var(--t2);border:1px solid var(--b2)}
+.r1{background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
+.r2{background:rgba(134,239,172,.12);color:#86efac;border:1px solid rgba(134,239,172,.2)}
+.r3{background:rgba(251,191,36,.12);color:#fbbf24;border:1px solid rgba(251,191,36,.2)}
+.r4{background:rgba(249,115,22,.12);color:#fb923c;border:1px solid rgba(249,115,22,.2)}
+.r5{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.ichev{color:var(--t3);font-size:12px}
+.ib{display:none;padding:0 13px 13px;border-top:1px solid var(--b1)}
+.ic.open .ib{display:block}
+.vblock{background:var(--s1);border:1px solid var(--b2);border-radius:7px;padding:12px;margin:10px 0}
+.vt{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--t2);margin-bottom:10px}
+.vg{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.vf{display:flex;flex-direction:column;gap:3px}
+.vf label{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.dh{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:14px 18px;border-radius:10px;background:color-mix(in srgb,var(--dc,var(--acc)) 7%,var(--s1));border:1px solid color-mix(in srgb,var(--dc,var(--acc)) 18%,transparent)}
+.di{width:44px;height:44px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+.dt-lbl{font-family:Syne,sans-serif;font-size:16px;font-weight:800}
+.ds{font-size:11px;color:var(--t2);margin-top:2px}
+.score-hero{border-radius:12px;padding:24px 28px;margin-bottom:18px;background:linear-gradient(135deg,var(--bg) 0%,var(--s2) 100%);border:1px solid var(--b2)}
+.score-ey{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--t2);text-transform:uppercase;margin-bottom:6px;font-family:IBM Plex Mono,monospace}
+.score-place{font-family:Syne,sans-serif;font-size:20px;font-weight:800;margin-bottom:12px}
+.score-row{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.ring-wrap{position:relative;width:110px;height:110px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:9}
+.ring-fg{fill:none;stroke-width:9;stroke-linecap:round}
+.ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-n{font-family:IBM Plex Mono,monospace;font-size:22px;font-weight:600}
+.ring-mx{font-size:10px;color:var(--t2)}
+.score-right{flex:1;min-width:180px}
+.score-band{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:14px;font-size:12px;font-weight:700;margin-bottom:14px;border:1px solid transparent}
+.score-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ss{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:9px 12px}
+.ss-v{font-family:IBM Plex Mono,monospace;font-size:16px;font-weight:600}
+.ss-l{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.dp{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.dp-ico{font-size:14px;width:18px;text-align:center}
+.dp-lbl{font-size:10px;font-weight:600;color:var(--t1);width:160px;flex-shrink:0}
+.dp-track{flex:1;height:14px;background:var(--b1);border-radius:5px;overflow:hidden}
+.dp-fill{height:100%;border-radius:5px;display:flex;align-items:center;justify-content:flex-end;padding-right:5px}
+.dp-pct{font-size:8px;font-weight:700;color:#fff;font-family:IBM Plex Mono,monospace}
+.dp-r{font-size:9px;font-weight:700;width:42px;text-align:right;flex-shrink:0;font-family:IBM Plex Mono,monospace}
+table.dt{width:100%;border-collapse:collapse;font-size:11px}
+table.dt th{background:var(--s2);padding:8px 11px;text-align:left;font-size:9px;font-weight:700;color:var(--t2);text-transform:uppercase;border-bottom:1px solid var(--b1)}
+table.dt td{padding:7px 11px;border-bottom:1px solid var(--b1);vertical-align:middle}
+table.dt tr:last-child td{border-bottom:none}
+.dbadge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:6px;font-family:IBM Plex Mono,monospace;white-space:nowrap}
+.empty{text-align:center;padding:48px 24px;color:var(--t2)}
+.empty .ei{font-size:40px;margin-bottom:10px}
+.empty h3{font-family:Syne,sans-serif;font-size:14px;color:var(--t1);margin-bottom:5px}
+#modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+#modal-overlay.open{display:flex}
+#modal-box{background:var(--s1);border:1px solid var(--b2);border-radius:14px;width:100%;max-width:780px;margin:auto;overflow:hidden}
+#modal-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--b1)}
+#modal-hd h2{font-family:Syne,sans-serif;font-size:16px;font-weight:800}
+#modal-close{background:none;border:none;color:var(--t2);font-size:20px;cursor:pointer;padding:0 4px}
+#modal-body{padding:24px;max-height:80vh;overflow-y:auto}
+.print-actions{display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--b1);background:var(--s2)}
+.lvl-toggle{display:flex;gap:4px;background:var(--s2);border-radius:8px;padding:3px;border:1px solid var(--b1);margin-bottom:12px}
+.lvl-opt{padding:6px 16px;border:none;border-radius:6px;background:transparent;color:var(--t2);font-size:11px;font-weight:700;cursor:pointer;font-family:Inter,sans-serif}
+.lvl-opt.on{background:var(--acc);color:#fff}
+.cross-box{background:var(--s2);border:1px solid var(--b2);border-radius:10px;padding:18px;margin-bottom:12px}
+.cross-hd{font-family:Syne,sans-serif;font-size:13px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.cross-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.cross-field{flex:1;min-width:140px}
+.cross-result{background:var(--s1);border:1px solid var(--b2);border-radius:10px;padding:18px;margin-top:12px;display:none}
+.cross-result.show{display:block}
+.cross-rscore{font-family:IBM Plex Mono,monospace;font-size:28px;font-weight:600}
+.cross-rbadge{font-size:12px;font-weight:700;padding:4px 12px;border-radius:14px;display:inline-block;margin-top:6px}
+.cross-matrix{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:12px;max-width:320px}
+.cross-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:11px;font-weight:700}
+.cross-cell.active{transform:scale(1.12);box-shadow:0 0 0 3px var(--acc);z-index:2}
+.ivs-import-area{border:2px dashed var(--b2);border-radius:10px;padding:24px;text-align:center;margin-bottom:12px}
+.ivs-import-area:hover{border-color:var(--acc)}
+.hint{background:color-mix(in srgb,var(--dc,var(--acc)) 7%,var(--s2));border:1px solid color-mix(in srgb,var(--dc,var(--acc)) 16%,transparent);border-radius:7px;padding:8px 12px;font-size:11px;color:var(--t2);margin-bottom:13px}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <div class="logo">IVST Oliva&amp;Oliveira<sub>Indice de Vulnerabilidade Sismica do Territorio</sub></div>
+  <div id="tbar-loc"></div>
+  <div class="tbar-r">
+    <div id="tbar-score"><span id="tbar-sv">---</span></div>
+    <div id="pb-wrap"><span id="pb-lbl">0/0</span><div id="pb-track"><div id="pb-fill"></div></div></div>
+    <button class="btn-excel-top" onclick="exportExcel()">Excel</button>
+    <button class="btn-theme" id="btn-theme" onclick="toggleTheme()"></button>
+  </div>
+</div>
+<div id="tabbar"></div>
+<div id="content"></div>
+<div id="modal-overlay">
+  <div id="modal-box">
+    <div id="modal-hd">
+      <h2>Relatorio IVST</h2>
+      <button id="modal-close" onclick="closeModal()">X</button>
+    </div>
+    <div id="modal-body"></div>
+    <div class="print-actions">
+      <button class="btn-primary" onclick="window.print()">Imprimir / PDF</button>
+      <button class="btn-action" onclick="closeModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+<div id="confirm-overlay">
+  <div id="confirm-box">
+    <h3 id="confirm-title">Limpar dados</h3>
+    <p id="confirm-msg">Tem a certeza? Esta acao nao pode ser desfeita.</p>
+    <div class="confirm-btns">
+      <button class="btn-cancel" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn-confirm-del" id="confirm-ok">Limpar</button>
+    </div>
+  </div>
+</div>
+<script>
+const RL={1:'Muito Baixa',2:'Baixa',3:'Moderada',4:'Alta',5:'Muito Alta'};
+const RC={1:'r1',2:'r2',3:'r3',4:'r4',5:'r5'};
+const CC={1:'#22c55e',2:'#86efac',3:'#fbbf24',4:'#f97316',5:'#ef4444'};
+
+const DIMS_IVST={
+  D1:{nome:'Perigosidade Sismica',icone:'G',cor:'#ef4444'},
+  D2:{nome:'Exposicao',icone:'P',cor:'#f59e0b'},
+  D3:{nome:'Vulnerabilidade Fisica',icone:'Q',cor:'#10b981'},
+  D4:{nome:'Vulnerabilidade Social',icone:'R',cor:'#3b82f6'},
+  D5:{nome:'Vulnerabilidade Funcional',icone:'S',cor:'#8b5cf6'},
+  D6:{nome:'Capacidade de Resposta',icone:'T',cor:'#06b6d4'},
+  D7:{nome:'Variaveis Ambientais',icone:'U',cor:'#22c55e'}
+};
+
+const IND_IVST={
+  D1:[
+    {id:'D1-0',nome:'Intensidade sismica historica (MM)',unidade:'Escala MM',fonte:'IPMA',dir:'high',th:[4,5,6,7],nat:'5',desc:'Intensidade maxima observada em sismos historicos'},
+    {id:'D1-1',nome:'Aceleracao maxima do solo (PGA)',unidade:'m/s2',fonte:'IPMA / EC8',dir:'high',th:[0.5,1.0,1.5,2.0],nat:'1.0',desc:'Peak Ground Acceleration para periodo de retorno 475 anos'},
+    {id:'D1-2',nome:'Zonamento sismico (EC8)',unidade:'Classe 1-5',fonte:'Eurocodigo 8',dir:'high',th:[1.5,2.5,3.5,4.5],nat:'2.5',desc:'Zona sismica definida pelo EC8'},
+    {id:'D1-3',nome:'Distancia a falha ativa',unidade:'km',fonte:'LNEG',dir:'low',th:[50,30,15,5],nat:'25',desc:'Distancia a falha ativa mais proxima'},
+    {id:'D1-4',nome:'Tipo de solo (EC8)',unidade:'Classe A-E',fonte:'LNEG / EC8',dir:'high',th:[1.5,2.5,3.5,4.5],nat:'2.5',desc:'Classe de solo segundo EC8'},
+    {id:'D1-5',nome:'Suscetibilidade a liquefacao',unidade:'% area',fonte:'LNEG',dir:'high',th:[5,15,30,50],nat:'10',desc:'Percentagem de area suscetivel a liquefacao'},
+    {id:'D1-6',nome:'Suscetibilidade a deslizamentos',unidade:'% area',fonte:'LNEG',dir:'high',th:[5,15,30,50],nat:'12',desc:'Percentagem de area suscetivel a deslizamentos'}
+  ],
+  D2:[
+    {id:'D2-0',nome:'Densidade populacional',unidade:'hab/km2',fonte:'INE',dir:'high',th:[100,300,750,1500],nat:'112',desc:'Habitantes por km2'},
+    {id:'D2-1',nome:'Populacao residente total',unidade:'n',fonte:'INE',dir:'high',th:[5000,20000,50000,100000],nat:'10000',desc:'Numero total de habitantes'},
+    {id:'D2-2',nome:'% Populacao com 65+ anos',unidade:'%',fonte:'INE',dir:'high',th:[15,20,25,30],nat:'22.3',desc:'Percentagem de populacao com 65 ou mais anos'},
+    {id:'D2-3',nome:'% Populacao 0-14 anos',unidade:'%',fonte:'INE',dir:'low',th:[16,14,12,10],nat:'13.5',desc:'Percentagem de criancas'},
+    {id:'D2-4',nome:'Numero de edificios por km2',unidade:'n/km2',fonte:'Censos',dir:'high',th:[50,150,400,1000],nat:'80',desc:'Densidade de edificios'},
+    {id:'D2-5',nome:'Infraestruturas criticas (n)',unidade:'n',fonte:'DGT',dir:'high',th:[1,3,8,20],nat:'5',desc:'Numero de infraestruturas criticas'}
+  ],
+  D3:[
+    {id:'D3-0',nome:'% Edificios anteriores a 1980',unidade:'%',fonte:'Censos',dir:'high',th:[20,35,50,70],nat:'45',desc:'Edificios construidos antes do EC8'},
+    {id:'D3-1',nome:'% Edificios com 3+ pisos',unidade:'%',fonte:'Censos',dir:'high',th:[5,15,30,50],nat:'12',desc:'Edificios com 3 ou mais pisos'},
+    {id:'D3-2',nome:'% Edificios de alvenaria/adobe',unidade:'%',fonte:'Censos',dir:'high',th:[10,25,40,60],nat:'20',desc:'Edificios com paredes de alvenaria simples'},
+    {id:'D3-3',nome:'% Edificios degradados',unidade:'%',fonte:'Censos',dir:'high',th:[5,10,20,35],nat:'8',desc:'Edificios em mau estado de conservacao'},
+    {id:'D3-4',nome:'% Sobrelotacao habitacional',unidade:'%',fonte:'Censos',dir:'high',th:[5,10,20,30],nat:'7',desc:'Agregados em sobrelotacao'},
+    {id:'D3-5',nome:'Densidade edificada',unidade:'edif/ha',fonte:'BGRI/DGT',dir:'high',th:[5,20,50,120],nat:'10',desc:'Edificios por hectare'}
+  ],
+  D4:[
+    {id:'D4-0',nome:'Indice de envelhecimento',unidade:'indice',fonte:'INE',dir:'high',th:[100,200,350,500],nat:'167',desc:'Racio idosos/criancas x 100'},
+    {id:'D4-1',nome:'% Pessoas com deficiencia',unidade:'%',fonte:'INE Censos',dir:'high',th:[5,10,15,25],nat:'9',desc:'Populacao com alguma deficiencia'},
+    {id:'D4-2',nome:'% Familias unipessoais',unidade:'%',fonte:'INE Censos',dir:'high',th:[10,18,28,40],nat:'15',desc:'Familias com apenas uma pessoa'},
+    {id:'D4-3',nome:'Taxa de desemprego',unidade:'%',fonte:'INE',dir:'high',th:[6,10,15,22],nat:'7.5',desc:'Taxa de desemprego'},
+    {id:'D4-4',nome:'% Sem estudos superiores',unidade:'%',fonte:'INE Censos',dir:'high',th:[60,75,85,95],nat:'72',desc:'Populacao sem ensino superior'},
+    {id:'D4-5',nome:'Rendimento medio mensal',unidade:'EUR',fonte:'INE/AT',dir:'low',th:[1500,1200,950,700],nat:'1150',desc:'Rendimento medio mensal'},
+    {id:'D4-6',nome:'% Dependentes economicos',unidade:'%',fonte:'INE',dir:'high',th:[40,50,60,75],nat:'48',desc:'Populacao inativa + desempregados'}
+  ],
+  D5:[
+    {id:'D5-0',nome:'Distancia ao hospital mais proximo',unidade:'min',fonte:'DGT/OSM',dir:'high',th:[10,20,35,55],nat:'15',desc:'Tempo ate ao hospital mais proximo'},
+    {id:'D5-1',nome:'Distancia ao quartel bombeiros',unidade:'min',fonte:'ANEPC/OSM',dir:'high',th:[5,12,22,35],nat:'10',desc:'Tempo ate ao quartel de bombeiros mais proximo'},
+    {id:'D5-2',nome:'Distancia ao centro de saude',unidade:'min',fonte:'DGT/OSM',dir:'high',th:[10,20,35,55],nat:'12',desc:'Tempo ate ao centro de saude mais proximo'},
+    {id:'D5-3',nome:'Densidade de estradas principais',unidade:'km/km2',fonte:'DGT/OSM',dir:'low',th:[2,1,0.5,0.2],nat:'1.5',desc:'km de estrada principal por km2'},
+    {id:'D5-4',nome:'Pontos de encontro definidos',unidade:'0/1',fonte:'ANEPC',dir:'high',th:[0.5,1.5,2.5,3.5],nat:'2',desc:'Existencia de pontos de encontro no PME'}
+  ],
+  D6:[
+    {id:'D6-0',nome:'Bombeiros por 10.000 hab',unidade:'n/10k',fonte:'ANEPC',dir:'low',th:[15,10,6,3],nat:'8',desc:'Bombeiros por 10.000 habitantes'},
+    {id:'D6-1',nome:'Plano Municipal de Emergencia',unidade:'0-5',fonte:'ANEPC',dir:'high',th:[0.5,1.5,2.5,3.5],nat:'2',desc:'PME atualizado (0-5 conforme detalhe)'},
+    {id:'D6-2',nome:'Exercicios PC por ano',unidade:'n',fonte:'ANEPC',dir:'low',th:[5,3,2,1],nat:'2',desc:'Exercicios de protecao civil por ano'},
+    {id:'D6-3',nome:'Meios de protecao civil',unidade:'indice',fonte:'ANEPC',dir:'low',th:[4,3,2,1],nat:'2.5',desc:'Indice de meios disponiveis'},
+    {id:'D6-4',nome:'Tempo de resposta estimado',unidade:'min',fonte:'ANEPC',dir:'low',th:[8,12,18,25],nat:'12',desc:'Tempo medio de resposta da PC'}
+  ],
+  D7:[
+    {id:'D7-0',nome:'Declive medio do terreno',unidade:'%',fonte:'DGT/LNEG',dir:'high',th:[5,15,30,50],nat:'10',desc:'Declive medio do territorio'},
+    {id:'D7-1',nome:'Altitude media',unidade:'m',fonte:'DGT',dir:'high',th:[100,300,600,1000],nat:'200',desc:'Altitude media do territorio'},
+    {id:'D7-2',nome:'Geologia dominante',unidade:'Classe 1-5',fonte:'LNEG',dir:'high',th:[1.5,2.5,3.5,4.5],nat:'2.5',desc:'Geologia predominante (1=rocha sa, 5=aluvioes)'},
+    {id:'D7-3',nome:'% Area em aluvioes',unidade:'%',fonte:'LNEG',dir:'high',th:[5,15,30,50],nat:'8',desc:'Area em depositos aluvionares'},
+    {id:'D7-4',nome:'Proximidade a falhas geologicas',unidade:'km',fonte:'LNEG',dir:'low',th:[50,30,15,5],nat:'25',desc:'Distancia media as falhas geologicas'},
+    {id:'D7-5',nome:'Tipo de rocha predominante',unidade:'Classe 1-5',fonte:'LNEG',dir:'high',th:[1.5,2.5,3.5,4.5],nat:'2.5',desc:'Qualidade geotecnica da rocha'}
+  ]
+};
+
+const LEVEL_KEYS={freguesia:'freg',municipio:'mun',distrito:'dist'};
+const LEVEL_NAMES={freguesia:'Freguesia',municipio:'Concelho',distrito:'Distrito'};
+
+let state={
+  level:'freguesia',
+  terr:{distrito:'',municipio:'',freguesia:'',nuts2:'',nuts3:'',area:'',pop:'',nome:'',notas:''},
+  data:{},
+  ivs_score:null,
+  ivs_band:null
+};
+// Real GEO data from IVS Oliva&Oliveira (all districts, concelhos, freguesias)
+const GEO = {
+  "Aveiro": {
+    "Águeda": ["Águeda e Borralha", "Barrô e Aguada de Cima", "Fermentelos", "Macinhata do Vouga", "Recardães e Espinhel", "Travassô e Óis da Ribeira", "Trofa, Segadães e Lamas do Vouga"],
+    "Albergaria-a-Velha": ["Albergaria-a-Velha e Valmaior", "Branca", "Ribeira de Fráguas", "São João de Loure e Frossos"],
+    "Anadia": ["Amoreira da Gândara, Paredes do Bairro e Ancas", "Arcos e Mogofores", "Sangalhos", "São Lourenço do Bairro", "Tamengos, Aguim e Óis do Bairro"],
+    "Arouca": ["Arouca", "Burgo", "Calvão", "Chave", "Escariz", "Espiunca", "Fermedo", "Mansores", "Moldes", "Rossas", "Santa Eulália", "São Miguel do Mato", "Alvarenga"],
+    "Aveiro": ["Aradas", "Aveiro", "Eixo e Eirol", "Esgueira", "Glória e Vera Cruz", "Nariz", "Oliveirinha", "Santa Joana"],
+    "Castelo de Paiva": ["Castelo de Paiva"],
+    "Espinho": ["Espinho"],
+    "Estarreja": ["Avanca", "Beduído e Veiros", "Canelas e Fermelã", "Pardilhó", "Salreu"],
+    "Ílhavo": ["Ílhavo (São Salvador)", "Gafanha da Encarnação", "Gafanha da Nazaré", "Gafanha do Carmo"],
+    "Mealhada": ["Barcouço e Casal Comba", "Luso e Buçaco", "Mealhada", "Pampilhosa", "Vacariça"],
+    "Murtosa": ["Bunheiro", "Monte", "Murtosa", "Torreira"],
+    "Oliveira de Azeméis": ["Carregosa", "Cesar", "Fajões", "Loureiro", "Nogueira do Cravo", "Oliveira de Azeméis", "Pinheiro da Bemposta, Travanca e Palmaz"],
+    "Oliveira do Bairro": ["Bustos, Troviscal e Mamarrosa", "Oiã", "Oliveira do Bairro", "Palhaça"],
+    "Ovar": ["Arada e São Martinho da Gandara", "Cortegaça", "Esmoriz", "Maceda", "Ovar"],
+    "Santa Maria da Feira": ["Argoncilhe", "Arrifana", "Caldas de São Jorge e Pigeiros", "Canedo", "Fiães", "Fornos", "Lourosa", "Mozelos", "Rio Meão", "Romariz", "Santa Maria de Lamas", "São João de Ver", "Souto"],
+    "São João da Madeira": ["São João da Madeira"],
+    "Sever do Vouga": ["Dornelas", "Pessegueiro do Vouga", "Rocas do Vouga", "Sever do Vouga", "Talhadas"],
+    "Vagos": ["Calvão", "Fonte de Angeão", "Ouca", "Vagos e Santo António", "Vilarinho do Bairro"],
+    "Vale de Cambra": ["Arões", "Cepelos", "Junqueira", "Roge", "São Pedro de Castelões", "Vila Chã", "Vila Cova de Perrinho"]
+  },
+  "Beja": {
+    "Aljustrel": ["Aljustrel", "Ervidel", "Messejana", "São João de Negrilhos"],
+    "Almodôvar": ["Almodôvar", "Aldeia dos Fernandes", "Santa Cruz", "Santa Luzia", "São Barnabé", "Rosário"],
+    "Alvito": ["Alvito", "Vila Nova da Baronia"],
+    "Barrancos": ["Barrancos"],
+    "Beja": ["Albernoa e Trindade", "Beja", "Beringel", "Cabeça Gorda", "Cristo Rei", "Mombeja", "Nossa Senhora das Neves", "Salvada", "Santa Clara de Louredo", "Santa Vitória", "Trigaches e São Brissos"],
+    "Castro Verde": ["Castro Verde e Casével", "Entradas", "Santa Bárbara de Padrões", "Santa Clara-a-Nova e Gomes Aires"],
+    "Cuba": ["Cuba", "Faro do Alentejo", "Vila Alva", "Vila Ruiva"],
+    "Ferreira do Alentejo": ["Alfundão e Peroguarda", "Canhestros", "Ferreira do Alentejo", "Odivelas"],
+    "Mértola": ["Alcaria Ruiva", "Corte do Pinto", "Espírito Santo", "Mértola", "Santana de Cambas"],
+    "Moura": ["Amareleja", "Moura", "Póvoa de São Miguel", "Santo Aleixo da Restauração", "Sobral da Adiça"],
+    "Odemira": ["Longueira-Almograve", "Odemira", "Relíquias", "Sabóia", "Santa Clara-a-Velha", "São Luís", "São Martinho das Amoreiras"],
+    "Ourique": ["Garvão e Santa Luzia", "Ourique", "Panóias e Conceição"],
+    "Serpa": ["Brinches", "Serpa", "Vila Nova de São Bento e Vale de Vargo"],
+    "Vidigueira": ["Pedrógão", "Selmes", "Vidigueira", "Vila de Frades"]
+  },
+  "Braga": {
+    "Amares": ["Amares e Figueiredo", "Barreiros e Carvalheira", "Bico", "Bouro (Santa Marta)", "Caldelas", "Dornelas", "Fiscal", "Goães", "Lago", "Paredes Secas", "Portela", "Rendufe", "Tadim", "Torre", "Vilela"],
+    "Barcelos": ["Barcelos, Vila Boa e Vila Frescainha", "Chorente, Góios, Courel, Pedra Fita e Alvito", "Durrães", "Fragoso", "Galegos", "Lijó", "Macieira de Rates", "Manhente", "Milhazes", "Minhotães", "Monte de Fralães", "Negreiros", "Palme", "Pereira", "Remelhe", "Rio Covo", "Roriz", "Silva", "Silveiros", "Tamel", "Tregosa", "Ucha", "Várzea", "Vila Cova", "Vilar de Figos"],
+    "Braga": ["Braga (Maximinos, Sé e Cividade)", "Braga (São José de São Lázaro e São João do Souto)", "Ferreiros, Gondizalves, Nogueira e Fraião", "Gualtar", "Lomar e Arcos", "Nogueiró e Tenões", "Palmeira", "Real, Dume e Semelhe", "Tadim", "Tebosa"],
+    "Cabeceiras de Basto": ["Abadim", "Alvite", "Basto", "Bucos", "Cabeceiras de Basto", "Cavez", "Pedraça", "Refojos de Basto"],
+    "Celorico de Basto": ["Arnóia", "Borba de Montanha", "Caçarilhe", "Canedo de Basto", "Carvalho", "Fervença", "Gontim", "Infesta", "Montenegro", "Molares", "Moreira do Castelo", "Ribas"],
+    "Esposende": ["Apúlia e Fão", "Belinho e Mar", "Esposende, Marinhas e Gandra", "Forjães", "Gemeses", "Palmeira de Faro"],
+    "Fafe": ["Armil", "Cepães", "Fafe", "Fornelos", "Freitas", "Golães", "Medelo", "Monte", "Pedraído", "Quinchães", "Regadas", "Rossas", "Runhes", "Silvares", "Travassós", "Várzea"],
+    "Guimarães": ["Abação e Gémeos", "Airão Santa Maria e São João", "Azurém", "Brito", "Creixomil", "Fermentões", "Gonça", "Gondar", "Guardizela", "Guimarães", "Infantas e Lagoa", "Lordelo", "Moreira de Cónegos", "Nespereira", "Ronfe", "Serzedelo", "Urgezes"],
+    "Póvoa de Lanhoso": ["Águas Santas e Moure", "Calvos", "Ferreiros e Gondomar", "Garfe", "Geraz do Minho", "Lanhoso", "Póvoa de Lanhoso", "Santo Emilião", "São João de Rei", "Sobradelo da Gandra", "Travassos"],
+    "Terras de Bouro": ["Brufe", "Cela", "Chamoim e Vilar", "Chorense e Monte", "Covide e Rio Caldo", "Gondoriz", "Ribeira do Neiva", "Terras de Bouro"],
+    "Vieira do Minho": ["Cantelães", "Caniçada e Soengas", "Guilhofrei", "Mosteiro", "Parada do Bouro", "Salamonde", "Vieira do Minho"],
+    "Vila Nova de Famalicão": ["Antas", "Avidos e Lagoa", "Bairro e Arnoso", "Bente", "Calendário", "Cruz", "Delães", "Esmeriz e Cabeçudos", "Fradelos", "Joane", "Landim", "Louro", "Mouquim", "Nine", "Oliveira", "Pedome", "Portela", "Requião", "Ribeirão", "Ruivães e Novais", "Vale e Portela", "Vermoim", "Vila Nova de Famalicão e Calendário"],
+    "Vila Verde": ["Aboim da Nóbrega", "Barbudo", "Cabanelas", "Carreiras", "Coucieiro", "Fontes", "Gueral", "Lanhas", "Marrancos", "Oleiros", "Pico de Regalados", "Prado", "Rio Mau e Arcos", "Sande", "Várzea do Minho", "Vila Chã", "Vila Verde"],
+    "Vizela": ["Infias e São Cristóvão", "Tagilde e Vizela"]
+  },
+  "Bragança": {
+    "Alfândega da Fé": ["Alfândega da Fé", "Cerejais", "Eucísia", "Ferradosa", "Gebelim", "Saldonha", "Sambade", "Sendim da Serra", "Soeima", "Vilar Chão"],
+    "Bragança": ["Bragança (Santa Maria)", "Bragança (Sé)", "Carragosa", "Castro de Avelãs", "Deilão", "Espinhosela", "Izeda", "Macedo do Mato", "Milhão", "Nogueira", "Outeiro", "Parâmio", "Pinela", "Quintanilha", "Rabal", "Rebordainhos", "Rio de Onor", "Salsas", "Samil", "São Julião de Palácios", "Sendas", "Sortes", "Zoio"],
+    "Macedo de Cavaleiros": ["Bornes de Aguiar", "Castelãos", "Cortiços", "Edrosa", "Espadanedo", "Ferreira", "Lamalonga", "Murçós", "Peredo de Bemposta", "São Pedro de Vale do Conde", "Sezulfe", "Talhas", "Vale Benfeito", "Vilarinho de Agrochão", "Vinhas"],
+    "Miranda do Douro": ["Atenor", "Cicouro", "Constantim", "Duas Igrejas", "Ifanes", "Miranda do Douro", "Malhadas", "Palaçoulo", "Picote", "São Martinho de Angueira", "Sendim", "Silva"],
+    "Mirandela": ["Abambres", "Avantos", "Avidagos", "Barcel", "Cabanelas", "Cachão", "Cedães", "Franco", "Lamas de Orelhão", "Mascarenhas", "Mirandela", "Múrias", "Navalho", "Oliveira", "Passos", "Romeu", "São Lourenço", "São Pedro Velho", "Suçães", "Torre de Dona Chama", "Vale de Salgueiro"],
+    "Mogadouro": ["Azinhoso", "Bruçó", "Brunhoso", "Castanheira", "Castro Vicente", "Meirinhos", "Mogadouro", "Penas Roias", "São Martinho do Peso", "Tó", "Travanca", "Vila de Ala"],
+    "Torre de Moncorvo": ["Açoreira", "Adeganha", "Barvela", "Brunheda", "Cardanha", "Castedo", "Felgar e Souto da Velha", "Larinho", "Lousa", "Mazouco", "Torre de Moncorvo", "Urros"],
+    "Vila Flor": ["Assares", "Freixiel", "Nabo", "Roios", "Santa Comba de Vilariça", "Seixo de Manhoses", "Trindade", "Vila Flor", "Vilas Boas"],
+    "Vimioso": ["Angueira", "Argozelo", "Caçarelhos", "Carção", "Matela", "Pinelo", "Santulhão", "Vimioso"],
+    "Vinhais": ["Agrochão", "Alvaredos", "Edral", "Ervedosa", "Mofreita", "Nunes", "Ousilhão", "Santa Cruz", "Santalha", "Vale das Fontes", "Vilar de Ossos", "Vinhais"]
+  },
+  "Castelo Branco": {
+    "Belmonte": ["Belmonte e Colmeal da Torre", "Caria", "Inguias"],
+    "Castelo Branco": ["Alcains", "Almaceda", "Benquerença", "Castelo Branco", "Cebolais de Cima e Retaxo", "Escalos de Baixo e Mata", "Escalos de Cima", "Ferro", "Lardosa", "Louriçal do Campo", "Malpica do Tejo", "Monforte da Beira", "Salgueiro do Campo", "Sarzedas", "Sobral do Campo", "São Vicente da Beira", "Tinalhas"],
+    "Covilhã": ["Aldeia do Carvalho", "Aldeia de Joanes", "Boidobra", "Cantar Galo e Vila do Carvalho", "Casegas", "Covilhã e Canhoso", "Ferro", "Orjais", "Paul", "São Jorge da Beira", "Sobral de São Miguel", "Tortosendo", "Unhais da Serra", "Verdelhos"],
+    "Fundão": ["Alcaide", "Alcaria", "Alpedrinha", "Fundão", "Lavacolhos", "Peroviseu", "Souto da Casa", "Telhado", "Vale de Prazeres"],
+    "Idanha-a-Nova": ["Idanha-a-Nova", "Idanha-a-Velha", "Ladoeiro", "Monsanto", "Oledo", "Penha Garcia", "Rosmaninhal", "Salvaterra do Extremo", "São Miguel de Acha", "Segura"],
+    "Oleiros": ["Amieira", "Isna", "Oleiros", "Orvalho", "Sobral"],
+    "Penamacor": ["Aldeia do Bispo", "Meimão", "Meimoa", "Naves", "Penamacor", "Salvador"],
+    "Proença-a-Nova": ["Alvito da Beira", "Proença-a-Nova", "São Pedro do Esteval", "Sobreira Formosa e Palhais"],
+    "Sertã": ["Cernache do Bonjardim e Nesperal", "Marmeleiro", "Pedrógão Pequeno", "Sertã", "Troviscal", "Várzea dos Cavaleiros"],
+    "Vila de Rei": ["Fundada", "São João do Fundão", "Vila de Rei"],
+    "Vila Velha de Ródão": ["Fratel", "Perais", "Veladas", "Vila Velha de Ródão"]
+  },
+  "Coimbra": {
+    "Arganil": ["Arganil", "Côja e Barril de Alva", "Folques", "Benfeita", "Pombeiro da Beira", "São Martinho da Cortiça", "Secarias", "Teixeira"],
+    "Cantanhede": ["Cantanhede e Pocariça", "Cadima", "Covões e Camarneira", "Murtede", "Ançã", "Sanguinheira", "Sepins", "Febres"],
+    "Coimbra": ["Alta e São João", "Almedina", "Assafarge e Antanhol", "Botão", "Ceira", "Coimbra (Santa Cruz)", "Coimbra (Sé Nova)", "Eiras e São Paulo de Frades", "São Silvestre", "Souselas e Botão", "Torres do Mondego", "Trouxemil e Torre de Vilela"],
+    "Condeixa-a-Nova": ["Anobra", "Condeixa-a-Nova", "Furadouro", "Sebal"],
+    "Figueira da Foz": ["Buarcos e São Julião", "Maiorca", "Marinha das Ondas", "Murtinheira", "Quiaios", "Tavarede", "Vila Verde", "Paião", "Alhadas"],
+    "Góis": ["Alvares", "Cadafaz e Colmeal", "Góis", "Vila Nova do Ceira"],
+    "Lousã": ["Foz de Arouce e Casal Novo", "Lousã", "Serpins"],
+    "Mira": ["Mira", "Seixo e Mira"],
+    "Miranda do Corvo": ["Lamas", "Miranda do Corvo", "Rio de Vide", "Semide e Vila Nova"],
+    "Montemor-o-Velho": ["Abrunheira, Verride e Vila Nova da Barca", "Arazede", "Carapinheira", "Montemor-o-Velho", "Santo Varão", "Tentúgal"],
+    "Oliveira do Hospital": ["Aldeia das Dez", "Alvoco das Várzeas", "Bobadela e São Sebastião da Feira", "Ervedal e Vila Franca da Beira", "Nogueira do Cravo", "Oliveira do Hospital", "Penalva de Alva", "São Gião", "Seixo da Beira"],
+    "Pampilhosa da Serra": ["Dornelas do Zêzere", "Fajão-Vidual", "Janeiro de Cima", "Pampilhosa da Serra"],
+    "Penacova": ["Carvalho", "Figueira de Lorvão", "Lorvão", "Penacova", "São Paio de Mondego", "Travanca do Mondego"],
+    "Penela": ["Espinhal", "Podentes", "Penela"],
+    "Soure": ["Alfarelos e Granja do Ulmeiro", "Figueiró do Campo", "Gesteira", "Pombalinho", "Samuel", "Soure"],
+    "Tábua": ["Ázere e Covelo", "Carapinha", "Covas", "Mouronho", "Póvoa de Midões", "Tábua"],
+    "Vila Nova de Poiares": ["Arrifana", "São Miguel de Poiares", "Vila Nova de Poiares"]
+  },
+  "Évora": {
+    "Alandroal": ["Alandroal", "Juromenha", "Terena"],
+    "Arraiolos": ["Arraiolos", "Igrejinha", "Santa Justa", "Sabugueiro", "Vimieiro"],
+    "Borba": ["Borba (Matriz)", "Borba (São Bartolomeu)", "Rio de Moinhos", "Orada"],
+    "Estremoz": ["Estremoz", "Santa Vitória do Ameixial", "São Bento de Ana Loura", "Veiros"],
+    "Évora": ["Bacelo e Senhora da Saúde", "Canaviais", "Évora", "Nossa Senhora de Machede", "São Manços e São Vicente do Pigeiro", "Torre de Coelheiros"],
+    "Montemor-o-Novo": ["Cabrela", "Ciborro", "Montemor-o-Novo", "Nossa Senhora do Bispo", "Santiago do Escoural", "Silveiras"],
+    "Mora": ["Cabeção", "Mora", "Pavia"],
+    "Mourão": ["Granja", "Mourão"],
+    "Portel": ["Amieira", "Oriola", "Portel", "Santana"],
+    "Redondo": ["Montoito", "Redondo"],
+    "Reguengos de Monsaraz": ["Campo", "Corval", "Monsaraz", "Reguengos de Monsaraz"],
+    "Vendas Novas": ["Landeira", "Vendas Novas"],
+    "Viana do Alentejo": ["Aguiar", "Alcáçovas", "Viana do Alentejo"],
+    "Vila Viçosa": ["Bencatel", "Ciladas", "São Romão", "Vila Viçosa"]
+  },
+  "Faro": {
+    "Albufeira": ["Albufeira e Olhos de Água", "Guia", "Paderne", "Ferreiras"],
+    "Alcoutim": ["Alcoutim e Pereiro", "Giões", "Martim Longo", "Vaqueiros"],
+    "Aljezur": ["Aljezur", "Bordeira", "Odeceixe", "Rogil"],
+    "Castro Marim": ["Altura", "Castro Marim", "Odeleite", "Vila Real de Santo António"],
+    "Faro": ["Conceição e Estoi", "Faro (Sé e São Pedro)", "Montenegro", "Santa Bárbara de Nexe"],
+    "Lagoa": ["Carvoeiro", "Estômbar e Parchal", "Ferragudo", "Lagoa e Carvoeiro", "Porches", "Silves"],
+    "Lagos": ["Bensafrim e Barão de São João", "Lagos", "Luz", "Odiáxere", "Sagres"],
+    "Loulé": ["Almancil", "Alte", "Ameixial", "Boliqueime", "Loulé (São Clemente)", "Loulé (São Sebastião)", "Querença, Tôr e Benafim", "Salir"],
+    "Monchique": ["Alferce", "Marmelete", "Monchique"],
+    "Olhão": ["Moncarapacho e Fuseta", "Olhão", "Pechão", "Quelfes"],
+    "Portimão": ["Alvor", "Mexilhoeira Grande", "Portimão"],
+    "São Brás de Alportel": ["São Brás de Alportel"],
+    "Silves": ["Algoz e Tunes", "Armação de Pêra", "São Bartolomeu de Messines", "São Marcos da Serra", "Silves", "Tunes"],
+    "Tavira": ["Cachopo", "Conceição e Cabanas de Tavira", "Luz de Tavira e Santo Estêvão", "Santa Catarina da Fonte do Bispo", "Tavira (Santa Maria e Santiago)"],
+    "Vila do Bispo": ["Budens", "Raposeira", "Sagres", "Vila do Bispo e Raposeira"],
+    "Vila Real de Santo António": ["Cacela", "Monte Gordo", "Vila Nova de Cacela", "Vila Real de Santo António"]
+  },
+  "Guarda": {
+    "Aguiar da Beira": ["Aguiar da Beira", "Carapito", "Cortiçada", "Dornelas", "Eirado", "Pena Verde", "Souto de Aguiar da Beira", "Valverde"],
+    "Almeida": ["Almeida", "Azinhal", "Castelo Bom", "Castelo Mendo", "Freineda", "Freixo", "Junça", "Leomil", "Malhada Sorda", "Miuzela", "Naves", "Vilar Formoso", "Vilares"],
+    "Celorico da Beira": ["Açores", "Baraçal", "Carrapichana", "Celorico da Beira", "Linhares", "Maçal do Chão", "Mesquitela", "Prados", "Ratoeira", "Rio Torto", "São Paio", "Vide Entre Vinhas"],
+    "Figueira de Castelo Rodrigo": ["Almofala", "Castelo Rodrigo", "Figueira de Castelo Rodrigo", "Horta", "Leomil", "Numão", "Quintã de Pêro Martins"],
+    "Fornos de Algodres": ["Algodres", "Carapito", "Fornos de Algodres", "Maceira", "Muxagata", "Queiriz", "Ranhados", "Vila Ruiva"],
+    "Gouveia": ["Arcozelos", "Cativelos", "Figueiró da Serra e Fraga", "Folgosinho", "Gouveia", "Lagarinhos", "Melo", "Nabais", "Nespereira", "Vinhó"],
+    "Guarda": ["Aldeia do Bispo", "Alvendre", "Arrifana", "Benespera", "Famalicão", "Fernão Joanes", "Gonçalo", "Guarda", "João Antão", "Marmeleiro", "Monte Margarida", "Pêra do Moço", "Santana da Azinha", "São Miguel da Guarda", "Sé", "Valhelhas", "Vela", "Vila Soeiro"],
+    "Manteigas": ["Manteigas (Santa Maria)", "Manteigas (São Pedro)", "Vale de Amoreira"],
+    "Mêda": ["Aveloso", "Barreira", "Casteição", "Coriscada", "Longroiva", "Marialva", "Mêda", "Rabaçal"],
+    "Pinhel": ["Atalaia", "Pinhel", "Pomares", "Pousafoles do Bispo", "Vale do Massueime"],
+    "Sabugal": ["Aldeia da Ponte", "Alfaiates", "Casteleiro", "Foios", "Lajeosa", "Malcata", "Quadrazais", "Sabugal", "Soito", "Sortelha", "Vilar Maior"],
+    "Seia": ["Folhadosa", "Girabolhos", "Loriga", "Paranhos", "Pinhanços", "Sabugueiro", "Santa Comba", "Santa Eulália", "São Romão", "Seia", "Teixeira", "Torroselo", "Tourais", "Travancinha", "Valezim"],
+    "Trancoso": ["Aldeia Nova", "Cogula", "Cótimos", "Feital", "Fiães", "Freches", "Granja", "Guilheiro", "Moreira de Rei", "Penela da Beira", "Póvoa do Concelho", "Reriz", "Rio de Mel", "Souto Maior", "Torre do Terrenho", "Trancoso", "Vila Franca das Naves"]
+  },
+  "Leiria": {
+    "Alcobaça": ["Alcobaça e Vestiaria", "Alfeizerão", "Aljubarrota", "Bárrio e Pataias", "Cela", "Coz, Alpedriz e Montes", "Évora de Alcobaça", "Maiorga", "Turquel", "Benedita", "Boa Nova e São Martinho do Porto"],
+    "Ansião": ["Ansião", "Lagarteira", "Avelar"],
+    "Batalha": ["Batalha", "Golpilheira", "Reguengo do Fetal", "São Mamede"],
+    "Bombarral": ["Bombarral e Vale Covo", "Carvalhal", "Pó", "Roliça"],
+    "Caldas da Rainha": ["Caldas da Rainha — Nossa Senhora do Pópulo", "Caldas da Rainha — Santo Onofre e Serra do Bouro", "Carvalhal Benfeito e Vidais", "A-dos-Francos", "Nadadouro", "Salir de Matos e Santa Catarina", "Tornada e Salir do Porto"],
+    "Castanheira de Pêra": ["Castanheira de Pêra e Coentral"],
+    "Figueiró dos Vinhos": ["Aguda", "Bairradas", "Figueiró dos Vinhos", "Gestosa"],
+    "Leiria": ["Amor", "Arrabal", "Barosa", "Bajouca", "Bidoeira de Cima", "Caranguejeira", "Coimbrão", "Colmeias e Memória", "Leiria", "Monte Real e Carvide", "Monte Redondo e Carreira", "Milagres", "Parceiros e Azoia", "Regueira de Pontes", "Santa Catarina da Serra e Chainça"],
+    "Marinha Grande": ["Marinha Grande", "Moita", "Vieira de Leiria"],
+    "Nazaré": ["Famalicão", "Nazaré", "Valado dos Frades"],
+    "Óbidos": ["A-dos-Negros", "Amoreira", "Gaeiras", "Olho Marinho", "Óbidos e Usseira", "Santa Maria, São Pedro e Sobral da Lagoa", "Vau"],
+    "Pedrógão Grande": ["Graça", "Pedrógão Grande", "Pedrógão Pequeno"],
+    "Peniche": ["Atouguia da Baleia", "Ferrel", "Peniche", "Serra d'El Rei"],
+    "Pombal": ["Abiul", "Albergaria dos Doze", "Almagreira", "Carnide", "Carriço", "Guia", "Ilha", "Meirinhas", "Pombal", "Redinha", "Santiago de Litém e Ilha"],
+    "Porto de Mós": ["Alvados e Alcaria", "Calvaria de Cima", "Juncal", "Mira de Aire", "Porto de Mós"]
+  },
+  "Lisboa": {
+    "Alenquer": ["Abrigada e Cabanas de Torres", "Alenquer", "Carregado e Cadafais", "Meca", "Olhalvo", "Ota", "Ventosa", "Vila Verde dos Francos"],
+    "Amadora": ["Alfornelos", "Brandoa", "Buraca", "Damaia", "Falagueira-Venda Nova", "Mina de Água", "Reboleira", "Venteira"],
+    "Arruda dos Vinhos": ["Arruda dos Vinhos", "Santiago dos Velhos", "Arranhó"],
+    "Azambuja": ["Alcoentre", "Aveiras de Cima e Aveiras de Baixo", "Azambuja", "Vale do Paraíso", "Vila Nova da Rainha e São Julião do Tojal"],
+    "Cascais": ["Alcabideche", "Cascais e Estoril", "Parede", "São Domingos de Rana"],
+    "Lisboa": ["Alcântara", "Areeiro", "Arroios", "Avenidas Novas", "Beato", "Belém", "Benfica", "Campo de Ourique", "Campolide", "Carnide", "Estrela", "Lumiar", "Marvila", "Misericórdia", "Olivais", "Parque das Nações", "Penha de França", "Santa Clara", "Santa Maria Maior", "Santo António", "São Domingos de Benfica", "São Vicente"],
+    "Loures": ["Bucelas", "Camarate, Unhos e Apelação", "Fanhões", "Loures", "Moscavide e Portela", "Prior Velho", "Santo Antão e São Julião do Tojal", "Santo António dos Cavaleiros e Frielas", "São João da Talha"],
+    "Lourinhã": ["Lourinhã e Atalaia", "Miragaia e Marteleira", "Moita dos Ferreiros", "Ribamar", "Vimeiro"],
+    "Mafra": ["Azueira e Sobral da Abelheira", "Carvoeira", "Cheleiros", "Encarnação", "Ericeira", "Gradil e Vila Franca do Rosário", "Malveira e São Miguel de Alcainça", "Mafra", "Milharado", "Santo Isidoro", "São João das Lampas e Terrugem", "Venda do Pinheiro e Santo Estêvão das Galés"],
+    "Odivelas": ["Caneças", "Famões", "Odivelas", "Olival Basto e Póvoa de Santo Adrião", "Pontinha", "Ramada"],
+    "Oeiras": ["Algés, Linda-a-Velha e Cruz Quebrada-Dafundo", "Barcarena", "Carnaxide e Queijas", "Oeiras e São Julião da Barra, Paço de Arcos e Caxias", "Porto Salvo"],
+    "Sintra": ["Agualva e Mira-Sintra", "Algueirão-Mem Martins", "Almargem do Bispo, Pêro Pinheiro e Montelavar", "Casal de Cambra", "Colares", "Massamá e Monte Abraão", "Queluz e Belas", "Rio de Mouro", "Santa Maria e São Miguel", "São João das Lampas e Terrugem", "São Marcos", "São Pedro de Penaferrim"],
+    "Torres Vedras": ["A dos Cunhados e Maceira", "Campelos e Outeiro da Cabeça", "Carvoeira e Carmões", "Dois Portos e Runa", "Freiria", "Maxial e Monte Redondo", "Ponte do Rol", "Ramalhal", "Santa Maria, São Pedro e Matacães", "São Pedro da Cadeira", "Torres Vedras", "Turcifal e Campelos", "Ventosa e Dois Portos"],
+    "Vila Franca de Xira": ["Alverca do Ribatejo e Sobralinho", "Arcena", "Castanheira do Ribatejo e Cachoeiras", "Forte da Casa", "Póvoa de Santa Iria e Forte da Casa", "Vialonga", "Vila Franca de Xira"]
+  },
+  "Portalegre": {
+    "Alter do Chão": ["Alter do Chão", "Cabeção", "Chancelaria", "Seda"],
+    "Arronches": ["Arronches", "Mosteiros", "São Pedro de Açor"],
+    "Avis": ["Alcôrrego e Maranhão", "Avis", "Benavila e Valongo", "Ervedal e Vale de Açor"],
+    "Campo Maior": ["Campo Maior", "Nossa Senhora da Expectação", "São João Baptista"],
+    "Castelo de Vide": ["Castelo de Vide", "São João Baptista", "Sant'Ana", "Nossa Senhora da Graça de Póvoa e Meadas"],
+    "Crato": ["Aldeia da Mata", "Crato e Mártires", "Flor da Rosa", "Gáfete", "Monte da Pedra"],
+    "Elvas": ["Assunção", "Barbacena e Vila Fernando", "Caia, São Pedro e Alcáçovas", "Elvas", "Santa Eulália", "São Brás e São Lourenço", "São Vicente e Ventosa", "Terrugem e Vila Boim"],
+    "Fronteira": ["Cabeço de Vide", "Fronteira"],
+    "Gavião": ["Atalaia", "Belver", "Gavião", "Margem"],
+    "Marvão": ["Beirã", "Marvão", "Santa Maria de Marvão", "São Salvador da Aramenha"],
+    "Monforte": ["Assumar", "Monforte", "Vaiamonte"],
+    "Nisa": ["Alpalhão", "Amieira do Tejo e Souto", "Montalvão", "Nisa", "Santana", "São Matias", "Tolosa"],
+    "Portalegre": ["Alagoa", "Alegrete", "Fortios", "Portalegre", "Reguengo e São Julião", "Ribeira de Nisa e Carreiras", "São Lourenço", "Urra e Reguengo"],
+    "Sousel": ["Casa Branca", "Cano", "Santo Amaro", "Sousel"]
+  },
+  "Porto": {
+    "Amarante": ["Amarante", "Ansiães e Aboadela", "Bustelo, Carneiro e Carvalho de Rei", "Figueiró (Santiago e Santa Cristina)", "Fridão", "Jazente", "Lufrei", "Mancelos", "Olo e Canadelo", "Padronelo", "Real", "Rebordelo", "Telões", "Vila Caiz", "Vila Chã do Marão", "Vila Garcia"],
+    "Baião": ["Ancede e Ribadouro", "Baião", "Campelo", "Frende", "Gestaçô", "Mesquinhata", "Santa Cruz do Douro", "Santa Leocádia e Abadim", "Teixeira", "Viariz"],
+    "Felgueiras": ["Airães", "Borba de Godim", "Caramos", "Friande", "Idães", "Jugueiros", "Lixa e Calvos", "Lordelo", "Macieira da Lixa", "Margaride, Várzea, Lagares e Varziela", "Moure e Meinedo", "Pedreira", "Pinheiro", "Pombeiro de Ribavizela", "Rande", "Regilde", "Revinhade", "Sendim", "Torrados e Sousa", "Unhão", "Várzea"],
+    "Gondomar": ["Baguim do Monte", "Fanzeres e São Pedro da Cova", "Foz do Sousa e Covelo", "Gondomar (Creixomil) e Valbom", "Melres e Medas", "Rio Tinto"],
+    "Lousada": ["Aveleda", "Boim", "Cristelos", "Figueiras", "Lodares", "Lousada", "Lustosa e Barrosas", "Meinedo", "Nespereira", "Nogueira", "Ordem", "Pias", "Silvares", "Sousela", "Torno", "Vilar do Torno e Alentém"],
+    "Maia": ["Águas Santas", "Avioso", "Barca", "Castêlo da Maia", "Folgosa", "Gueifães", "Maia", "Milheirós", "Moreira", "Nogueira e Silva Escura", "Pedrouços", "São Pedro Fins", "Vermoim", "Vila Nova da Telha"],
+    "Marco de Canaveses": ["Alpendorada, Matos e Sanfins", "Avessadas e Rosém", "Bem Viver", "Favões", "Folhada", "Magrelos", "Marco", "Penha Longa", "Soalhães", "Sobretâmega", "Toutosa", "Tuías"],
+    "Matosinhos": ["Custóias, Leça do Balio e Guifões", "Matosinhos e Leça da Palmeira", "Perafita, Lavra e Santa Cruz do Bispo", "São Mamede de Infesta e Senhora da Hora"],
+    "Paços de Ferreira": ["Carvalhosa", "Ferreira", "Gandra", "Paços de Ferreira", "Penamaior", "Raimonda", "Sanfins, Lamoso e Codessos", "Seroa", "Vila Cova"],
+    "Paredes": ["Baltar", "Beire", "Besteiros", "Bitarães", "Cete", "Cristelo", "Duas Igrejas", "Gandra", "Lordelo", "Louredo", "Mouriz", "Paredes", "Rebordosa", "Recarei", "Sobreira", "Sobrosa", "Vandoma", "Vilela"],
+    "Penafiel": ["Abragão", "Eja", "Fonte Arcada", "Galegos", "Guilhufe e Urrô", "Irivo", "Lagares e Figueira", "Luzim e Vila Cova", "Marecos", "Paço de Sousa", "Penafiel", "Perozelo", "Rans", "Rio de Moinhos", "Valpedre"],
+    "Porto": ["Aldoar, Foz do Douro e Nevogilde", "Bonfim", "Campanhã", "Cedofeita, Santo Ildefonso, Sé, Miragaia, São Nicolau e Vitória", "Lordelo do Ouro e Massarelos", "Paranhos", "Ramalde"],
+    "Póvoa de Varzim": ["Aguçadoura e Navais", "Amorim", "Argivai", "Balazar", "Beiriz", "Estela", "Laundos", "Póvoa de Varzim", "Rates", "Terroso"],
+    "Santo Tirso": ["Areias, Sequeiró, Lama e Palmeira", "Agrela e São Martinho do Campo", "Couto (Santa Cristina e São Miguel)", "Guidões", "Monte Córdova", "Rebordões", "Roriz", "Sequeiros e Burgães", "Santo Tirso"],
+    "Trofa": ["Bougado (São Martinho e Santiago)", "Covelas", "Guidões", "Muro", "Santo Estêvão e Silvares"],
+    "Valongo": ["Alfena", "Campo e Sobrado", "Ermesinde", "Valongo"],
+    "Vila do Conde": ["Arcos", "Árvore", "Azurara", "Bagunte, Ferreiró, Outeiro Maior e Parada", "Canidelo", "Fajozes", "Fornelo e Vairão", "Gião", "Guilhabreu", "Junqueira", "Labruge", "Macieira da Maia", "Malta e Pedreira", "Mindelo", "Modivas", "Rio Mau e Arcos", "Touguinhó", "Vilar", "Vilarinho", "Vila do Conde", "Vila Chã"],
+    "Vila Nova de Gaia": ["Arcozelo", "Avintes", "Canidelo", "Grijó e Sermonde", "Gulpilhares e Valadares", "Mafamude e Vilar do Paraíso", "Olival", "Oliveira do Douro", "Santa Marinha e São Pedro da Afurada", "São Félix da Marinha", "Serzedo e Perosinho", "Vilar de Andorinho", "Vilar do Paraíso"]
+  },
+  "Santarém": {
+    "Abrantes": ["Abrantes", "Alferrarede", "Aldeia do Mato e Souto", "Bemposta", "Carvalhal", "Fontes", "Martinchel", "Mouriscas", "Pego", "Tramagal"],
+    "Alcanena": ["Alcanena e Vila Moreira", "Bugalhos", "Minde", "Serra de Santo António", "Tremês e Asseiceira"],
+    "Almeirim": ["Almeirim", "Fazendas de Almeirim", "Raposa"],
+    "Alpiarça": ["Alpiarça"],
+    "Benavente": ["Benavente", "Coruche", "Samora Correia", "Santo Estêvão"],
+    "Cartaxo": ["Cartaxo e Vale da Pedra", "Ereira", "Lisboninha", "Pontével", "Vila Chã de Ourique"],
+    "Chamusca": ["Carregueira", "Chamusca", "Chouto", "Pinheiro Grande", "Vale de Cavalos"],
+    "Constância": ["Constância", "Montalvo", "Santa Margarida da Coutada"],
+    "Coruche": ["Branca", "Coruche, Fajarda e Erra", "Couço", "São José da Lamarosa", "Santana do Mato"],
+    "Entroncamento": ["Nossa Senhora de Fátima", "Entroncamento"],
+    "Ferreira do Zêzere": ["Ferreira do Zêzere", "Igreja Nova do Sobral", "Penedo e Malhou"],
+    "Golegã": ["Azinhaga", "Golegã"],
+    "Mação": ["Aboboreira", "Amêndoa", "Cardigos", "Carvoeiro", "Envendos", "Mação", "Ortiga", "Penhascoso"],
+    "Ourém": ["Alburitel", "Atouguia", "Caxarias", "Espite", "Fátima", "Freixianda", "Gondemaria e Olival", "Matas", "Ourém", "Rio de Couros", "São Mamede", "Seiça", "Urqueira"],
+    "Rio Maior": ["Arrouquelas", "Fráguas e Alcobertas", "Marmeleira", "Outeiro da Cortiçada", "Rio Maior", "São João da Ribeira", "São Sebastião"],
+    "Salvaterra de Magos": ["Foros de Salvaterra", "Glória do Ribatejo", "Marinhais", "Salvaterra de Magos", "Granho"],
+    "Santarém": ["Achete, Azoia de Baixo e Póvoa de Santarém", "Almoster e Casével", "Amiais de Baixo e Romeira", "Casével e Vaqueiros", "Gançaria", "Pernes", "Santarém (Marvila)", "Santarém (São Nicolau)", "Santarém (São Salvador)", "São Vincente do Paul e Vale de Figueira"],
+    "Sardoal": ["Alcaravela", "Sardoal", "Santiago de Montalegre"],
+    "Tomar": ["Além da Ribeira", "Asseiceira e Sabacheira", "Beselga", "Castelo de Bode", "Igreja Nova e Bairro", "Madalena e Carvalhal", "Paialvo", "Serra e Junceira", "Tomar"],
+    "Torres Novas": ["Brogueira, Parceiros de Igreja e Alcorochel", "Chancelaria", "Lapas", "Meia Via", "Olaia e Paço", "Pedrógão", "Torres Novas", "Vila Chã de Ourique"],
+    "Vila Nova da Barquinha": ["Atalaia", "Praia do Ribatejo", "Tancos", "Vila Nova da Barquinha"]
+  },
+  "Setúbal": {
+    "Alcácer do Sal": ["Alcácer do Sal", "Comporta e Carvalhal", "Melides", "São Martinho"],
+    "Alcochete": ["Alcochete", "Samouco", "São Francisco"],
+    "Almada": ["Almada", "Caparica", "Costa da Caparica", "Charneca de Caparica e Sobreda", "Cova da Piedade, Pragal e Cacilhas", "Feijó e Laranjeiro"],
+    "Barreiro": ["Alto do Seixalinho, Santo André e Verderena", "Barreiro e Lavradio", "Coina", "Palhais e Coina"],
+    "Grândola": ["Azinheira dos Barros e São Mamede do Sádão", "Carvalhal", "Grândola", "Melides", "Santa Margarida da Serra"],
+    "Moita": ["Alhos Vedros", "Baixa da Banheira e Vale da Amoreira", "Gaio-Rosário e Sarilhos Grandes", "Moita"],
+    "Montijo": ["Afonsoeiro e Amora", "Alto Estanqueiro-Jardia", "Canha", "Montijo", "Pegões", "Santo Isidoro de Pegões"],
+    "Palmela": ["Palmela", "Poceirão e Marateca", "Quinta do Anjo"],
+    "Santiago do Cacém": ["Abela", "Alvalade", "Santiago do Cacém", "Santo André", "São Bartolomeu da Serra", "São Francisco de Assis", "São Domingos", "Ermidas-Sado", "Vale de Água"],
+    "Seixal": ["Aldeia de Paio Pires", "Amora", "Arrentela e Cova da Piedade", "Corroios", "Fernão Ferro", "Seixal e Arrentela"],
+    "Sesimbra": ["Castelo", "Quinta do Conde", "Sesimbra (Santiago)"],
+    "Setúbal": ["Azeitão (São Lourenço e São Simão)", "Setúbal (São Julião, Nossa Senhora da Anunciada e Santa Maria da Graça)", "Setúbal (São Sebastião)"],
+    "Sines": ["Porto Covo", "Sines"]
+  },
+  "Viana do Castelo": {
+    "Arcos de Valdevez": ["Arcos de Valdevez (Campo)", "Arcos de Valdevez (Vila)", "Aboim das Choças e Barros", "Cabreiro", "Gavieira", "Giela", "Grade", "Guilhadeses e Santar", "Loureda", "Miranda e Couto", "Padreiro", "Parada", "Soajo", "Sistelo", "Távora", "Vale", "Vascões"],
+    "Caminha": ["Âncora", "Argela", "Arga de Baixo e Arga de Cima", "Azevedo", "Caminha", "Cristelo", "Dem", "Gondar", "Moledo e Cristelo", "Lanhelas", "Seixas", "Venade", "Vila Praia de Âncora"],
+    "Melgaço": ["Alvaredo", "Castro Laboreiro", "Chaviães", "Cousso", "Fiães", "Gave", "Lamas de Mouro", "Paderne", "Paços", "Parada do Monte", "Prado", "Remoães", "Roussas", "São Paio", "Torno", "Touvedo"],
+    "Monção": ["Abedim", "Anhões", "Barbeita", "Barroças e Taias", "Bela", "Cambeses", "Ceivães", "Cortes", "Lapela", "Longos Vales", "Mazedo", "Merufe", "Messegães", "Moreira", "Monção", "Pias", "Podame", "Portela", "Riba de Mouro", "Sago", "Segude", "Tangil", "Troporiz"],
+    "Paredes de Coura": ["Agualonga", "Bico", "Cossourado", "Coura e Fornelos", "Cunha", "Ferreira", "Formariz", "Infesta", "Insalde", "Linhares", "Mozelos", "Padornelo", "Porreiras", "Romarigães", "Rubiães"],
+    "Ponte da Barca": ["Entre Ambos-os-Rios", "Ermida", "Germil", "Lavradas", "Lindoso", "Nogueira", "Oleiros", "Paço Vedro de Magalhães", "Ponte da Barca", "Rio Frio", "Vila Chã", "Vila Nova de Muía"],
+    "Ponte de Lima": ["Arcozelo", "Ardegão, Freixo e Mato", "Beiral do Lima", "Boalhosa", "Brandara", "Calheiros", "Correlhã", "Facha", "Feitosa", "Fontão", "Gandra", "Gemieira", "Gondufe", "Lanheses", "Larim", "Moreira do Lima", "Navió e Vitorino dos Piães", "Poiares", "Ponte de Lima", "Rebordões (Souto)", "Santa Comba", "São Pedro d'Arcos", "Seara", "Serdedelo", "Torre e Sobradelo", "Vitorino das Donas", "Vitorino de Piães"],
+    "Valença": ["Boivão", "Cerdal", "Friestas", "Ganfei", "Gandra", "Gondomil", "Nespereira", "Sago", "São Pedro da Torre", "Silva", "Valença", "Verdoejo"],
+    "Viana do Castelo": ["Afife", "Alvarães", "Amonde", "Areosa", "Barroselas e Carvoeiro", "Cardielos e Serreleis", "Chafé", "Darque", "Deão", "Dem", "Deocriste e Portela Susã", "Freixieiro de Soutelo", "Geraz do Lima", "Lanheses", "Mazarefes e Vila Fria", "Meadela", "Montaria", "Mujães", "Neiva", "Nogueira", "Outeiro", "Perre", "Santa Marta de Portuzelo e Lanheses", "São Romão de Neiva", "Torre", "Viana do Castelo", "Vila de Punhe", "Vila Mou"],
+    "Vila Nova de Cerveira": ["Candemil", "Campos", "Coura", "Gondar", "Loivo", "Lovelhe", "Mentrestido", "Nogueira", "Reboreda", "São Félix", "Vila Meã", "Vila Nova de Cerveira"]
+  },
+  "Vila Real": {
+    "Alijó": ["Alijó", "Carlão", "Favaios", "Pegarinhos", "Pópulo", "Sanfins do Douro", "Santa Eugénia", "São Tomé do Castelo", "Vila Verde", "Vale de Mendiz", "Vilar de Maçada"],
+    "Boticas": ["Alturas do Barroso", "Beça", "Bobadela", "Boticas", "Covas do Barroso", "Dornelas", "Eiras", "Gralheira", "Sapiãos", "Vilar"],
+    "Chaves": ["Águas Frias", "Anelhe", "Arcossó", "Calvão", "Cela", "Curalha", "Eiras", "Faiões", "Lamas de Olo", "Loivos", "Mairos", "Moreiras", "Outeiro Seco", "Oura", "Póvoa de Agrações", "Roriz", "Sanfins", "Santo Estêvão", "São Pedro de Agostém", "Soutelo", "Travancas", "Vidago", "Vila Meã", "Vilarelho da Raia", "Vilas Boas", "Vilela Seca"],
+    "Mesão Frio": ["Barqueiros", "Mesão Frio", "Oliveira", "Santiago"],
+    "Mondim de Basto": ["Atei", "Bilhó", "Campanhó", "Ermelo", "Mondim de Basto", "Paradança", "Vilar de Ferreiros"],
+    "Montalegre": ["Aldeia Nova", "Cervos", "Chã", "Contim", "Covas do Barroso", "Donões", "Fiães do Rio", "Gralhas", "Montalegre", "Morgade", "Mourilhe", "Nantes", "Padroso", "Pitões das Júnias", "Sarraquinhos", "Sezelhe", "Tourém", "Vilar de Perdizes"],
+    "Murça": ["Candedo", "Carva", "Fiolhal", "Jou", "Murça", "Noura", "Palheiros", "São Mamede de Ribatua"],
+    "Peso da Régua": ["Fontelas", "Godim", "Lobrigos", "Moura Morta", "Peso da Régua", "Poiares", "Soubrosa", "Vila Marim"],
+    "Ribeira de Pena": ["Alvadia", "Cerva e Limões", "Compelos", "Ribeira de Pena"],
+    "Sabrosa": ["Covas do Douro", "Gouvinhas", "Paços", "Sabrosa", "São Martinho de Anta", "Vilarinho de São Romão"],
+    "Santa Marta de Penaguião": ["Fontes", "Louredo", "Medrões", "Santa Marta de Penaguião"],
+    "Valpaços": ["Alvarelhos e Gestosa", "Água Revés e Crasto", "Barreiros", "Ervões", "Fiães", "Fornos de Ledra", "Friões", "Lebução", "Roçadas e Lameiras", "Sanfins", "Santa Maria de Emeres", "São Pedro de Veiga de Lila", "Tinhela e Queimadela", "Valpaços", "Vassal"],
+    "Vila Pouca de Aguiar": ["Alvão", "Bornes de Aguiar", "Capeludos", "Carneiro", "Parada de Monteiros", "Sapiãos", "Telões", "Valoura", "Viade de Baixo", "Vila Pouca de Aguiar"],
+    "Vila Real": ["Abaças", "Andrães", "Arroios", "Borbela e Lamas de Olo", "Campeã", "Constantim e Vale de Nogueiras", "Folhadela", "Guiães", "Lordelo", "Mateus", "Mondrões", "Mouçós e Lamares", "Nogueira", "Parada de Cunhos", "Pena", "São Tomé do Castelo", "Torgueda", "Vila Real"]
+  },
+  "Viseu": {
+    "Armamar": ["Armamar", "Folgosa", "Gouvinhas", "Queimada", "Santo Adrião", "São Cosmado", "Tões", "Vacalar", "Vila Seca"],
+    "Carregal do Sal": ["Cabanas de Viriato", "Carregal do Sal", "Currelos", "Oliveira do Conde", "Parada", "Santiago de Besteiros"],
+    "Castro Daire": ["Castro Daire", "Cujó", "Gafanhão", "Gosende", "Laceiras", "Mezio", "Monteiras", "Parada de Ester", "Pepim", "Picão", "Reriz", "São Joaninho", "São Pedro de Gosende"],
+    "Cinfães": ["Alhões", "Bustelo", "Cinfães", "Espadanedo", "Ferreiros de Tendais", "Fornelos", "Gezende", "Moimenta", "Oliveira do Douro", "Santiago de Piães", "Souselo", "Tendais", "Travanca"],
+    "Lamego": ["Bigorne", "Cambres", "Ferreiros de Avões", "Figueira", "Lalim", "Lamego", "Lazarim", "Magueija", "Meijinhos", "Melcões", "Penude", "Pretarouca", "Samodães", "Sande", "São João de Fontoura", "São Martinho de Mouros", "Valdigem"],
+    "Mangualde": ["Abrunhosa-a-Velha", "Alcafache", "Cunha Alta", "Cunha Baixa", "Espinho", "Mangualde", "Mangualde da Serra", "Quintela de Azurara"],
+    "Moimenta da Beira": ["Arcozelos das Maias", "Baldos", "Caria", "Castelo", "Ferromanha", "Moimenta da Beira", "Nagosa", "Paradinha", "Peva", "Pinheiro", "Raiz do Monte", "Segões", "Sarzedo", "Vilar"],
+    "Mortágua": ["Almaça", "Cercosa", "Espinho", "Mortágua", "Pala", "Pinheiro", "Quintãs", "Sobral", "Trezói", "Vale de Remígio"],
+    "Nelas": ["Carvalhal Redondo e Aguieira", "Canas de Senhorim", "Nelas", "Santar", "Senhorim"],
+    "Oliveira de Frades": ["Arca e Varzielas", "Fataunços e Figueiredo das Donas", "Oliveira de Frades", "Pinheiro", "São João da Serra", "Sejães", "Varzielas"],
+    "Penalva do Castelo": ["Castendo", "Lusinde", "Penalva do Castelo", "Treixedo", "Vila Cova do Covelo"],
+    "Penedono": ["Antas", "Beselga", "Castainço", "Granja", "Penedono", "Póvoa de Penela", "Souto"],
+    "Resende": ["Barrô", "Cárquere", "Felgueiras", "Freigil", "Paus", "Resende", "São Cipriano e Várzea da Serra", "São Martinho de Mouros", "Anreade e São Romão de Aregos"],
+    "Santa Comba Dão": ["Couto do Mosteiro", "Nagozela", "Pinheiro de Ázere", "Santa Comba Dão", "São Joaninho", "Treixedo"],
+    "São João da Pesqueira": ["Castanheiro do Sul", "Ervedosa do Douro", "Paredes da Beira", "Riodades", "São João da Pesqueira", "Soutelo do Douro", "Trevões", "Vale de Figueira", "Vilarouco"],
+    "São Pedro do Sul": ["Baiões e Santa Cruz da Trapa", "Bordonhos", "Couto de Esteves", "Figueiredo de Alva", "Pinho", "São Félix", "São Martinho das Moitas", "São Pedro do Sul", "Serrazes", "Sul", "Valadares", "Vila Maior"],
+    "Sátão": ["Aguieira", "Decermilo", "Fazes", "Ferreira de Aves", "Guiães", "Silvã de Baixo", "Mioma", "Paranhos", "Romãs e Decermilo", "Sátão"],
+    "Sernancelhe": ["Aldeia de Nacomba", "Carvalhal", "Cunha", "Darei", "Escurquela", "Fonte Arcada", "Freixinho", "Granjal", "Lapa", "Macieira", "Queiriz", "Sanfins", "São Joaninho", "Sernancelhe", "Sezures", "Vila da Rua", "Vilares"],
+    "Tabuaço": ["Adorigo", "Arcos", "Chavães", "Desejosa", "Granja do Tedo", "Pereiro", "Pinheiros", "Santa Leocádia", "Sendim", "Tabuaço", "Távora", "Vale de Figueira", "Vide"],
+    "Tondela": ["Barreiro de Besteiros", "Campo de Besteiros e Castelões", "Carvalho", "Dardavaz e Mosteirinho", "Guardão", "Lajeosa do Dão", "Lobão da Beira", "Molelos", "Mouraz e Vila Nova da Rainha", "Nandufe", "Sabugosa", "Tondela", "Tonda", "Vilar de Besteiros"],
+    "Vila Nova de Paiva": ["Alhais", "Fráguas", "Pendilhe", "Queiriga", "Santa Leocádia de Arões", "Touro", "Vila Nova de Paiva"],
+    "Viseu": ["Abraveses", "Barreiros", "Bodiosa", "Calde", "Cavernães", "Cota", "Fail", "Farminhão", "Felgueiras", "Fragosela", "Gumiei", "Lordosa", "Mundão", "Orgens", "Povolide", "Repeses e São Salvador", "Rio de Loba", "São João de Lourosa", "São Pedro de France", "Silgueiros", "Torredeita e Barreiros", "Viseu"],
+    "Vouzela": ["Campia", "Fornelo do Monte", "Paço de Vilharigues", "Queirã", "São Miguel do Mato", "Ventosa", "Vouzela", "Vila Chã"]
+  },
+  "Região Autónoma dos Açores": {
+    "Angra do Heroísmo": ["Altares", "Angra do Heroísmo", "Doze Ribeiras", "Feteiras", "Porto Judeu", "Raminho", "Ribeirinha", "Santa Bárbara", "São Bartolomeu de Regatos", "São Mateus da Calheta", "São Sebastião", "Serreta", "Terra Chã"],
+    "Corvo": ["Vila Nova do Corvo"],
+    "Horta": ["Capelo", "Castelo Branco", "Cedros", "Feteira", "Flamengos", "Horta", "Pedro Miguel", "Praia do Almoxarife", "Ribeirinha", "Salão"],
+    "Lagoa (Açores)": ["Cabouco", "Convento", "Lagoa", "Nossa Senhora do Rosário", "Água de Pau"],
+    "Lajes das Flores": ["Fajã Grande", "Fazenda", "Lajes das Flores", "Lomba"],
+    "Lajes do Pico": ["Calhau", "Criação Velha", "Lajes do Pico", "Piedade", "Ribeiras", "Santo Amaro"],
+    "Madalena": ["Bandeiras", "Candelária", "Criação Velha", "Madalena", "Santo António", "São Caetano", "São Mateus"],
+    "Nordeste": ["Achada", "Algarvia", "Nordeste", "Nordestinho", "Salga", "Santo Antão"],
+    "Ponta Delgada": ["Ajuda da Bretanha", "Arrifes", "Candelária", "Capelas", "Fajã de Baixo", "Fajã de Cima", "Fenais da Ajuda", "Fenais da Luz", "Feteiras", "Ginetes", "Mosteiros", "Pilar da Bretanha", "Ponta Delgada (São José)", "Ponta Delgada (São Pedro)", "Ponta Delgada (São Sebastião)", "Relva", "Remédios", "Rosto do Cão", "Santa Bárbara", "São Roque", "São Vicente Ferreira", "Sete Cidades"],
+    "Praia da Vitória": ["Agualva", "Biscoitos", "Cabo da Praia", "Fontinhas", "Fonte do Bastardo", "Guilherme Moniz", "Lajes", "Praia da Vitória", "Santa Cruz", "São Brás", "Vila Nova"],
+    "Ribeira Grande": ["Calhetas", "Fenais da Vera Cruz", "Lomba de São Pedro", "Maia", "Pico da Pedra", "Porto Formoso", "Rabo de Peixe", "Ribeira Grande", "Ribeirinha", "Santo António"],
+    "Santa Cruz da Graciosa": ["Guadalupe", "Luz", "Praia", "Santa Cruz da Graciosa", "São Mateus"],
+    "Santa Cruz das Flores": ["Cedros", "Ponta", "Santa Cruz das Flores"],
+    "São Roque do Pico": ["Prainha", "São Roque do Pico", "Silveira"],
+    "Velas": ["Manadas", "Norte Pequeno", "Rosais", "Santo Antão", "São Tomé", "Urzelina", "Velas"]
+  },
+  "Região Autónoma da Madeira": {
+    "Calheta (Madeira)": ["Arco da Calheta", "Calheta", "Estreito da Calheta", "Fajã da Ovelha", "Jardim do Mar", "Paul do Mar", "Ponta do Pargo", "Prazeres"],
+    "Câmara de Lobos": ["Câmara de Lobos", "Curral das Freiras", "Estreito de Câmara de Lobos", "Jardim da Serra", "Quinta Grande"],
+    "Funchal": ["Imaculado Coração de Maria", "Monte", "Santa Luzia", "Santa Maria Maior", "Santo António", "São Gonçalo", "São Martinho", "São Pedro", "São Roque", "Sé"],
+    "Machico": ["Água de Pena", "Caniçal", "Machico", "Porto da Cruz", "Santo António da Serra"],
+    "Ponta do Sol": ["Canhas", "Madalena do Mar", "Ponta do Sol"],
+    "Porto Moniz": ["Achadas da Cruz", "Lameiros", "Porto Moniz", "Ribeira da Janela", "Seixal"],
+    "Porto Santo": ["Porto Santo"],
+    "Ribeira Brava": ["Campanário", "Ribeira Brava", "Serra de Água", "Tabua"],
+    "Santa Cruz (Madeira)": ["Camacha", "Caniço", "Gaula", "Santa Cruz", "Santo da Serra"],
+    "Santana": ["Arco de São Jorge", "Faial", "Ilha", "Ponta Delgada", "São Jorge", "São Roque do Faial", "Santana"],
+    "São Vicente (Madeira)": ["Boaventura", "Ponta Delgada", "São Vicente"]
+  },
+};
+
+const NUTS2 = {
+  "Aveiro": "Centro",
+  "Beja": "Alentejo",
+  "Braga": "Norte",
+  "Bragança": "Norte",
+  "Castelo Branco": "Centro",
+  "Coimbra": "Centro",
+  "Évora": "Alentejo",
+  "Faro": "Algarve",
+  "Guarda": "Centro",
+  "Leiria": "Centro",
+  "Lisboa": "Área Metropolitana de Lisboa",
+  "Portalegre": "Alentejo",
+  "Porto": "Norte",
+  "Santarém": "Alentejo",
+  "Setúbal": "Área Metropolitana de Lisboa",
+  "Viana do Castelo": "Norte",
+  "Vila Real": "Norte",
+  "Viseu": "Centro",
+  "Região Autónoma dos Açores": "Região Autónoma dos Açores",
+  "Região Autónoma da Madeira": "Região Autónoma da Madeira"
+};
+
+const NUTS3 = {
+  "Águeda": "Região de Aveiro",
+  "Albergaria-a-Velha": "Região de Aveiro",
+  "Anadia": "Região de Aveiro",
+  "Arouca": "Área Metropolitana do Porto",
+  "Aveiro": "Região de Aveiro",
+  "Castelo de Paiva": "Tâmega e Sousa",
+  "Espinho": "Área Metropolitana do Porto",
+  "Estarreja": "Região de Aveiro",
+  "Ílhavo": "Região de Aveiro",
+  "Mealhada": "Região de Coimbra",
+  "Murtosa": "Região de Aveiro",
+  "Oliveira de Azeméis": "Área Metropolitana do Porto",
+  "Oliveira do Bairro": "Região de Aveiro",
+  "Ovar": "Área Metropolitana do Porto",
+  "Santa Maria da Feira": "Área Metropolitana do Porto",
+  "São João da Madeira": "Área Metropolitana do Porto",
+  "Sever do Vouga": "Região de Aveiro",
+  "Vagos": "Região de Aveiro",
+  "Vale de Cambra": "Área Metropolitana do Porto",
+  "Aljustrel": "Baixo Alentejo",
+  "Almodôvar": "Baixo Alentejo",
+  "Alvito": "Baixo Alentejo",
+  "Barrancos": "Baixo Alentejo",
+  "Beja": "Baixo Alentejo",
+  "Castro Verde": "Baixo Alentejo",
+  "Cuba": "Baixo Alentejo",
+  "Ferreira do Alentejo": "Baixo Alentejo",
+  "Mértola": "Baixo Alentejo",
+  "Moura": "Baixo Alentejo",
+  "Odemira": "Alentejo Litoral",
+  "Ourique": "Baixo Alentejo",
+  "Serpa": "Baixo Alentejo",
+  "Vidigueira": "Baixo Alentejo",
+  "Amares": "Cávado",
+  "Barcelos": "Cávado",
+  "Braga": "Cávado",
+  "Cabeceiras de Basto": "Ave",
+  "Celorico de Basto": "Tâmega e Sousa",
+  "Esposende": "Cávado",
+  "Fafe": "Ave",
+  "Guimarães": "Ave",
+  "Póvoa de Lanhoso": "Ave",
+  "Terras de Bouro": "Cávado",
+  "Vieira do Minho": "Ave",
+  "Vila Nova de Famalicão": "Cávado",
+  "Vila Verde": "Cávado",
+  "Vizela": "Ave",
+  "Alfândega da Fé": "Terras de Trás-os-Montes",
+  "Bragança": "Terras de Trás-os-Montes",
+  "Carrazeda de Ansiães": "Douro",
+  "Freixo de Espada à Cinta": "Douro",
+  "Macedo de Cavaleiros": "Terras de Trás-os-Montes",
+  "Miranda do Douro": "Terras de Trás-os-Montes",
+  "Mirandela": "Terras de Trás-os-Montes",
+  "Mogadouro": "Terras de Trás-os-Montes",
+  "Torre de Moncorvo": "Douro",
+  "Vila Flor": "Terras de Trás-os-Montes",
+  "Vimioso": "Terras de Trás-os-Montes",
+  "Vinhais": "Terras de Trás-os-Montes",
+  "Belmonte": "Beiras e Serra da Estrela",
+  "Castelo Branco": "Beira Baixa",
+  "Covilhã": "Beiras e Serra da Estrela",
+  "Fundão": "Beiras e Serra da Estrela",
+  "Idanha-a-Nova": "Beira Baixa",
+  "Oleiros": "Beira Baixa",
+  "Penamacor": "Beira Baixa",
+  "Proença-a-Nova": "Beira Baixa",
+  "Sertã": "Médio Tejo",
+  "Vila de Rei": "Médio Tejo",
+  "Vila Velha de Ródão": "Beira Baixa",
+  "Arganil": "Região de Coimbra",
+  "Cantanhede": "Região de Coimbra",
+  "Coimbra": "Região de Coimbra",
+  "Condeixa-a-Nova": "Região de Coimbra",
+  "Figueira da Foz": "Região de Coimbra",
+  "Góis": "Região de Coimbra",
+  "Lousã": "Região de Coimbra",
+  "Mira": "Região de Coimbra",
+  "Miranda do Corvo": "Região de Coimbra",
+  "Montemor-o-Velho": "Região de Coimbra",
+  "Oliveira do Hospital": "Região de Coimbra",
+  "Pampilhosa da Serra": "Região de Coimbra",
+  "Penacova": "Região de Coimbra",
+  "Penela": "Região de Coimbra",
+  "Soure": "Região de Coimbra",
+  "Tábua": "Região de Coimbra",
+  "Vila Nova de Poiares": "Região de Coimbra",
+  "Alandroal": "Alentejo Central",
+  "Arraiolos": "Alentejo Central",
+  "Borba": "Alentejo Central",
+  "Estremoz": "Alentejo Central",
+  "Évora": "Alentejo Central",
+  "Montemor-o-Novo": "Alentejo Central",
+  "Mora": "Alentejo Central",
+  "Mourão": "Alentejo Central",
+  "Portel": "Alentejo Central",
+  "Redondo": "Alentejo Central",
+  "Reguengos de Monsaraz": "Alentejo Central",
+  "Vendas Novas": "Alentejo Central",
+  "Viana do Alentejo": "Alentejo Central",
+  "Vila Viçosa": "Alentejo Central",
+  "Albufeira": "Algarve",
+  "Alcoutim": "Algarve",
+  "Aljezur": "Algarve",
+  "Castro Marim": "Algarve",
+  "Faro": "Algarve",
+  "Lagoa": "Algarve",
+  "Lagos": "Algarve",
+  "Loulé": "Algarve",
+  "Monchique": "Algarve",
+  "Olhão": "Algarve",
+  "Portimão": "Algarve",
+  "São Brás de Alportel": "Algarve",
+  "Silves": "Algarve",
+  "Tavira": "Algarve",
+  "Vila do Bispo": "Algarve",
+  "Vila Real de Santo António": "Algarve",
+  "Aguiar da Beira": "Viseu Dão-Lafões",
+  "Almeida": "Beiras e Serra da Estrela",
+  "Celorico da Beira": "Beiras e Serra da Estrela",
+  "Figueira de Castelo Rodrigo": "Beiras e Serra da Estrela",
+  "Fornos de Algodres": "Beiras e Serra da Estrela",
+  "Gouveia": "Beiras e Serra da Estrela",
+  "Guarda": "Beiras e Serra da Estrela",
+  "Manteigas": "Beiras e Serra da Estrela",
+  "Mêda": "Beiras e Serra da Estrela",
+  "Pinhel": "Beiras e Serra da Estrela",
+  "Sabugal": "Beiras e Serra da Estrela",
+  "Seia": "Beiras e Serra da Estrela",
+  "Trancoso": "Beiras e Serra da Estrela",
+  "Vila Nova de Foz Côa": "Douro",
+  "Alcobaça": "Oeste",
+  "Alvaiázere": "Região de Leiria",
+  "Ansião": "Região de Leiria",
+  "Batalha": "Região de Leiria",
+  "Bombarral": "Oeste",
+  "Caldas da Rainha": "Oeste",
+  "Castanheira de Pêra": "Região de Leiria",
+  "Figueiró dos Vinhos": "Região de Leiria",
+  "Leiria": "Região de Leiria",
+  "Marinha Grande": "Região de Leiria",
+  "Nazaré": "Oeste",
+  "Óbidos": "Oeste",
+  "Pedrógão Grande": "Região de Leiria",
+  "Peniche": "Oeste",
+  "Pombal": "Região de Leiria",
+  "Porto de Mós": "Região de Leiria",
+  "Alenquer": "Oeste",
+  "Amadora": "Área Metropolitana de Lisboa",
+  "Arruda dos Vinhos": "Oeste",
+  "Azambuja": "Lezíria do Tejo",
+  "Cadaval": "Oeste",
+  "Cascais": "Área Metropolitana de Lisboa",
+  "Lisboa": "Área Metropolitana de Lisboa",
+  "Loures": "Área Metropolitana de Lisboa",
+  "Lourinhã": "Oeste",
+  "Mafra": "Área Metropolitana de Lisboa",
+  "Odivelas": "Área Metropolitana de Lisboa",
+  "Oeiras": "Área Metropolitana de Lisboa",
+  "Sintra": "Área Metropolitana de Lisboa",
+  "Sobral de Monte Agraço": "Oeste",
+  "Torres Vedras": "Oeste",
+  "Vila Franca de Xira": "Área Metropolitana de Lisboa",
+  "Alter do Chão": "Alto Alentejo",
+  "Arronches": "Alto Alentejo",
+  "Avis": "Alto Alentejo",
+  "Campo Maior": "Alto Alentejo",
+  "Castelo de Vide": "Alto Alentejo",
+  "Crato": "Alto Alentejo",
+  "Elvas": "Alto Alentejo",
+  "Fronteira": "Alto Alentejo",
+  "Gavião": "Alto Alentejo",
+  "Marvão": "Alto Alentejo",
+  "Monforte": "Alto Alentejo",
+  "Nisa": "Alto Alentejo",
+  "Ponte de Sor": "Alto Alentejo",
+  "Portalegre": "Alto Alentejo",
+  "Sousel": "Alto Alentejo",
+  "Amarante": "Tâmega e Sousa",
+  "Baião": "Tâmega e Sousa",
+  "Felgueiras": "Tâmega e Sousa",
+  "Gondomar": "Área Metropolitana do Porto",
+  "Lousada": "Tâmega e Sousa",
+  "Maia": "Área Metropolitana do Porto",
+  "Marco de Canaveses": "Tâmega e Sousa",
+  "Matosinhos": "Área Metropolitana do Porto",
+  "Paços de Ferreira": "Tâmega e Sousa",
+  "Paredes": "Tâmega e Sousa",
+  "Penafiel": "Tâmega e Sousa",
+  "Porto": "Área Metropolitana do Porto",
+  "Póvoa de Varzim": "Área Metropolitana do Porto",
+  "Santo Tirso": "Área Metropolitana do Porto",
+  "Trofa": "Área Metropolitana do Porto",
+  "Valongo": "Área Metropolitana do Porto",
+  "Vila do Conde": "Área Metropolitana do Porto",
+  "Vila Nova de Gaia": "Área Metropolitana do Porto",
+  "Abrantes": "Médio Tejo",
+  "Alcanena": "Médio Tejo",
+  "Almeirim": "Lezíria do Tejo",
+  "Alpiarça": "Lezíria do Tejo",
+  "Benavente": "Lezíria do Tejo",
+  "Cartaxo": "Lezíria do Tejo",
+  "Chamusca": "Lezíria do Tejo",
+  "Constância": "Médio Tejo",
+  "Coruche": "Lezíria do Tejo",
+  "Entroncamento": "Médio Tejo",
+  "Ferreira do Zêzere": "Médio Tejo",
+  "Golegã": "Lezíria do Tejo",
+  "Mação": "Médio Tejo",
+  "Ourém": "Médio Tejo",
+  "Rio Maior": "Lezíria do Tejo",
+  "Salvaterra de Magos": "Lezíria do Tejo",
+  "Santarém": "Lezíria do Tejo",
+  "Sardoal": "Médio Tejo",
+  "Tomar": "Médio Tejo",
+  "Torres Novas": "Médio Tejo",
+  "Vila Nova da Barquinha": "Médio Tejo",
+  "Alcácer do Sal": "Alentejo Litoral",
+  "Alcochete": "Área Metropolitana de Lisboa",
+  "Almada": "Área Metropolitana de Lisboa",
+  "Barreiro": "Área Metropolitana de Lisboa",
+  "Grândola": "Alentejo Litoral",
+  "Moita": "Área Metropolitana de Lisboa",
+  "Montijo": "Área Metropolitana de Lisboa",
+  "Palmela": "Área Metropolitana de Lisboa",
+  "Santiago do Cacém": "Alentejo Litoral",
+  "Seixal": "Área Metropolitana de Lisboa",
+  "Sesimbra": "Área Metropolitana de Lisboa",
+  "Setúbal": "Área Metropolitana de Lisboa",
+  "Sines": "Alentejo Litoral",
+  "Arcos de Valdevez": "Alto Minho",
+  "Caminha": "Alto Minho",
+  "Melgaço": "Alto Minho",
+  "Monção": "Alto Minho",
+  "Paredes de Coura": "Alto Minho",
+  "Ponte da Barca": "Alto Minho",
+  "Ponte de Lima": "Alto Minho",
+  "Valença": "Alto Minho",
+  "Viana do Castelo": "Alto Minho",
+  "Vila Nova de Cerveira": "Alto Minho",
+  "Alijó": "Douro",
+  "Boticas": "Alto Tâmega",
+  "Chaves": "Alto Tâmega",
+  "Mesão Frio": "Douro",
+  "Mondim de Basto": "Ave",
+  "Montalegre": "Alto Tâmega",
+  "Murça": "Alto Tâmega",
+  "Peso da Régua": "Douro",
+  "Ribeira de Pena": "Alto Tâmega",
+  "Sabrosa": "Douro",
+  "Santa Marta de Penaguião": "Douro",
+  "Valpaços": "Alto Tâmega",
+  "Vila Pouca de Aguiar": "Alto Tâmega",
+  "Vila Real": "Douro",
+  "Armamar": "Douro",
+  "Carregal do Sal": "Viseu Dão-Lafões",
+  "Castro Daire": "Viseu Dão-Lafões",
+  "Cinfães": "Tâmega e Sousa",
+  "Lamego": "Douro",
+  "Mangualde": "Viseu Dão-Lafões",
+  "Moimenta da Beira": "Douro",
+  "Mortágua": "Viseu Dão-Lafões",
+  "Nelas": "Viseu Dão-Lafões",
+  "Oliveira de Frades": "Viseu Dão-Lafões",
+  "Penalva do Castelo": "Viseu Dão-Lafões",
+  "Penedono": "Douro",
+  "Resende": "Tâmega e Sousa",
+  "Santa Comba Dão": "Viseu Dão-Lafões",
+  "São João da Pesqueira": "Douro",
+  "São Pedro do Sul": "Viseu Dão-Lafões",
+  "Sátão": "Viseu Dão-Lafões",
+  "Sernancelhe": "Douro",
+  "Tabuaço": "Douro",
+  "Tarouca": "Douro",
+  "Tondela": "Viseu Dão-Lafões",
+  "Vila Nova de Paiva": "Viseu Dão-Lafões",
+  "Viseu": "Viseu Dão-Lafões",
+  "Vouzela": "Viseu Dão-Lafões",
+  "Angra do Heroísmo": "Região Autónoma dos Açores",
+  "Corvo": "Região Autónoma dos Açores",
+  "Horta": "Região Autónoma dos Açores",
+  "Lagoa (Açores)": "Região Autónoma dos Açores",
+  "Lajes das Flores": "Região Autónoma dos Açores",
+  "Lajes do Pico": "Região Autónoma dos Açores",
+  "Madalena": "Região Autónoma dos Açores",
+  "Nordeste": "Região Autónoma dos Açores",
+  "Ponta Delgada": "Região Autónoma dos Açores",
+  "Praia da Vitória": "Região Autónoma dos Açores",
+  "Ribeira Grande": "Região Autónoma dos Açores",
+  "Santa Cruz da Graciosa": "Região Autónoma dos Açores",
+  "Santa Cruz das Flores": "Região Autónoma dos Açores",
+  "São Roque do Pico": "Região Autónoma dos Açores",
+  "Velas": "Região Autónoma dos Açores",
+  "Calheta (Madeira)": "Região Autónoma da Madeira",
+  "Câmara de Lobos": "Região Autónoma da Madeira",
+  "Funchal": "Região Autónoma da Madeira",
+  "Machico": "Região Autónoma da Madeira",
+  "Ponta do Sol": "Região Autónoma da Madeira",
+  "Porto Moniz": "Região Autónoma da Madeira",
+  "Porto Santo": "Região Autónoma da Madeira",
+  "Ribeira Brava": "Região Autónoma da Madeira",
+  "Santa Cruz (Madeira)": "Região Autónoma da Madeira",
+  "Santana": "Região Autónoma da Madeira",
+  "São Vicente (Madeira)": "Região Autónoma da Madeira"
+};
+
+
+function autoFillNuts() {
+  var t = state.terr;
+  if (t.distrito) {
+    t.nuts2 = NUTS2[t.distrito] || '';
+    t.nuts3 = '';
+  }
+  if (t.municipio && NUTS3[t.municipio]) {
+    t.nuts3 = NUTS3[t.municipio];
+  }
+}
+
+
+
+function getDistritos(){return Object.keys(GEO).sort();}
+function getConcelhos(dist){return GEO[dist]?Object.keys(GEO[dist]).sort():[];}
+function getFreguesias(dist,conc){
+  if(GEO[dist] && GEO[dist][conc]) return GEO[dist][conc].slice().sort();
+  return [];
+}
+
+
+function autoRisk(ind,val){
+  if(val===null||val===''||isNaN(val))return null;
+  val=Number(val);
+  if(ind.dir==='high'){
+    if(val<=ind.th[0])return 1;
+    if(val<=ind.th[1])return 2;
+    if(val<=ind.th[2])return 3;
+    if(val<=ind.th[3])return 4;
+    return 5;
+  }else{
+    if(val>=ind.th[0])return 1;
+    if(val>=ind.th[1])return 2;
+    if(val>=ind.th[2])return 3;
+    if(val>=ind.th[3])return 4;
+    return 5;
+  }
+}
+
+function riskBand(v){
+  if(v===null||isNaN(v))return null;
+  if(v<1.5)return 1;
+  if(v<2.5)return 2;
+  if(v<3.5)return 3;
+  if(v<4.5)return 4;
+  return 5;
+}
+
+function calcAvgRisk(vals){
+  const f=vals.filter(function(v){return v!==null&&!isNaN(v);});
+  return f.length?f.reduce(function(a,b){return a+b;},0)/f.length:null;
+}
+
+function calcDimScore(dim){
+  const inds=IND_IVST[dim]||[];
+  const risks=[];
+  for(let i=0;i<inds.length;i++){
+    const ind=inds[i];
+    const d=state.data[ind.id];
+    if(!d)continue;
+    const k=LEVEL_KEYS[state.level];
+    let r=null;
+    if(d['manual_'+k]!==undefined&&d['manual_'+k]!==null&&d['manual_'+k]!=='')r=Number(d['manual_'+k]);
+    else r=d['risk_'+k];
+    if(r!==null&&!isNaN(r))risks.push(r);
+  }
+  return calcAvgRisk(risks);
+}
+
+function calcGlobalScore(){
+  const dims=Object.keys(DIMS_IVST);
+  const scores=[];
+  for(let i=0;i<dims.length;i++){
+    const s=calcDimScore(dims[i]);
+    if(s!==null)scores.push(s);
+  }
+  return scores.length?calcAvgRisk(scores):null;
+}
+
+function calcProgress(){
+  let filled=0,total=0;
+  const dims=Object.keys(IND_IVST);
+  for(let d=0;d<dims.length;d++){
+    const inds=IND_IVST[dims[d]];
+    for(let i=0;i<inds.length;i++){
+      total++;
+      const di=state.data[inds[i].id];
+      if(!di)continue;
+      const k=LEVEL_KEYS[state.level];
+      if(di['val_'+k]!==undefined&&di['val_'+k]!==null&&di['val_'+k]!=='')filled++;
+    }
+  }
+  return {filled:filled,total:total};
+}
+
+function getDimColor(dim){
+  return DIMS_IVST[dim]?DIMS_IVST[dim].cor:'var(--acc)';
+}
+
+function getLevelList(lvl,dist,munic){
+  if(lvl==='distrito')return getDistritos();
+  if(lvl==='municipio')return dist?getConcelhos(dist):[];
+  if(lvl==='freguesia')return dist&&munic?getFreguesias(dist,munic):[];
+  return [];
+}
+
+function setLevel(lvl){
+  state.level=lvl;
+  state.terr={distrito:'',municipio:'',freguesia:'',nuts2:state.terr.nuts2,nuts3:state.terr.nuts3,area:state.terr.area,pop:state.terr.pop,nome:state.terr.nome,notas:state.terr.notas};
+  renderAll();
+}
+
+function setTerritory(lvl,val){
+  if(lvl==='distrito'){state.terr.distrito=val;state.terr.municipio='';state.terr.freguesia='';}
+  else if(lvl==='municipio'){state.terr.municipio=val;state.terr.freguesia='';}
+  else state.terr.freguesia=val;
+  updateGeoPath();
+  renderAll();
+}
+
+function updateGeoPath(){
+  const el=document.getElementById('geo-path');
+  if(!el)return;
+  const t=state.terr;
+  if(state.level==='freguesia'){
+    if(t.distrito&&t.municipio&&t.freguesia){
+      el.textContent=t.distrito+' > '+t.municipio+' > '+t.freguesia;
+      el.classList.add('show');
+    }else el.classList.remove('show');
+  }else{
+    if(t.distrito&&t.municipio){
+      el.textContent=t.distrito+' > '+t.municipio;
+      el.classList.add('show');
+    }else el.classList.remove('show');
+  }
+  const loc=document.getElementById('tbar-loc');
+  if(loc)loc.textContent=el.classList.contains('show')?el.textContent:'';
+}
+function renderTabs(){
+  const tb=document.getElementById('tabbar');
+  if(!tb)return;
+  tb.innerHTML=
+    '<button class="tb on" data-tab="territorio" style="--tc:var(--acc)" onclick="switchTab(\'territorio\')">Localizacao</button>'+
+    '<button class="tb" data-tab="indicadores" style="--tc:var(--dc)" onclick="switchTab(\'indicadores\')">Indicadores</button>'+
+    '<button class="tb" data-tab="score" style="--tc:var(--de)" onclick="switchTab(\'score\')">Score IVST</button>'+
+    '<button class="tb" data-tab="cruzamento" style="--tc:var(--df)" onclick="switchTab(\'cruzamento\')">Cruzamento IVSxIVST</button>';
+}
+
+function switchTab(id){
+  var tabs=document.querySelectorAll('.tb');
+  for(var i=0;i<tabs.length;i++)tabs[i].classList.toggle('on',tabs[i].dataset.tab===id);
+  var panels=document.querySelectorAll('.panel');
+  for(var i=0;i<panels.length;i++)panels[i].classList.toggle('on',panels[i].id==='panel-'+id);
+}
+
+function renderAll(){
+  renderTerritorio();
+  renderIndicators();
+  renderScore();
+  renderCruzamento();
+}
+
+function renderTerritorio(){
+  var panel=document.getElementById('panel-territorio');
+  if(!panel)return;
+  var lvl=state.level;
+  panel.innerHTML=
+    '<div class="card">'+
+      '<div class="card-hd"><span class="dot" style="background:var(--acc)"></span>Nivel de Analise</div>'+
+      '<div class="lvl-toggle">'+
+        '<button class="lvl-opt'+(lvl==='freguesia'?' on':'')+'" onclick="setLevel(\'freguesia\')">Freguesia</button>'+
+        '<button class="lvl-opt'+(lvl==='municipio'?' on':'')+'" onclick="setLevel(\'municipio\')">Concelho</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="card-hd"><span class="dot" style="background:var(--acc)"></span>Selecao Geografica</div>'+
+      '<div id="geo-selectors"></div>'+
+      '<div class="geo-path" id="geo-path"></div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="card-hd"><span class="dot" style="background:var(--acc)"></span>Metadados do Territorio</div>'+
+      '<div class="g2">'+
+        '<div class="fg"><label class="fl">NUTS II</label><input type="text" id="nuts2" value="'+escHtml(state.terr.nuts2)+'" onchange="state.terr.nuts2=this.value"/></div>'+
+        '<div class="fg"><label class="fl">NUTS III</label><input type="text" id="nuts3" value="'+escHtml(state.terr.nuts3)+'" onchange="state.terr.nuts3=this.value"/></div>'+
+        '<div class="fg"><label class="fl">Area (km2)</label><input type="number" id="area" value="'+(state.terr.area||'')+'" onchange="state.terr.area=this.value"/></div>'+
+        '<div class="fg"><label class="fl">Populacao</label><input type="number" id="pop" value="'+(state.terr.pop||'')+'" onchange="state.terr.pop=this.value"/></div>'+
+      '</div>'+
+      '<div class="fg" style="margin-top:10px"><label class="fl">Designacao do Estudo</label><input type="text" id="nome" value="'+escHtml(state.terr.nome)+'" onchange="state.terr.nome=this.value"/></div>'+
+      '<div class="fg" style="margin-top:10px"><label class="fl">Notas</label><textarea id="notas" onchange="state.terr.notas=this.value">'+escHtml(state.terr.notas)+'</textarea></div>'+
+    '</div>';
+  renderGeoSelectors();
+}
+
+function escHtml(s){
+  if(!s)return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderGeoSelectors(){
+  var cont=document.getElementById('geo-selectors');
+  if(!cont)return;
+  var lvlsToShow=state.level==='freguesia'?['distrito','municipio','freguesia']:['distrito','municipio'];
+  var html='';
+  for(var li=0;li<lvlsToShow.length;li++){
+    var lvl=lvlsToShow[li];
+    var list=getLevelList(lvl,state.terr.distrito,state.terr.municipio);
+    var selVal=lvl==='distrito'?state.terr.distrito:(lvl==='municipio'?state.terr.municipio:state.terr.freguesia);
+    html+='<div class="fg" style="margin-bottom:10px"><label class="fl">'+LEVEL_NAMES[lvl]+'</label>'+
+      '<select id="sel-'+lvl+'" onchange="onLevelSelect(\''+lvl+'\',this.value)">'+
+      '<option value="">Selecionar...</option>';
+    for(var j=0;j<list.length;j++){
+      html+='<option value="'+escHtml(list[j])+'"'+(list[j]===selVal?' selected':'')+'>'+escHtml(list[j])+'</option>';
+    }
+    html+='</select></div>';
+  }
+  cont.innerHTML=html;
+}
+
+function onLevelSelect(lvl,val){
+  if(lvl==='distrito'){
+    state.terr.distrito=val;
+    state.terr.municipio='';
+    state.terr.freguesia='';
+  }else if(lvl==='municipio'){
+    state.terr.municipio=val;
+    state.terr.freguesia='';
+  }else{
+    state.terr.freguesia=val;
+  }
+  autoFillNuts();
+  updateGeoPath();
+  renderAll();
+}
+
+function findIndicator(id){
+  var dims=Object.keys(IND_IVST);
+  for(var d=0;d<dims.length;d++){
+    var inds=IND_IVST[dims[d]];
+    for(var i=0;i<inds.length;i++){
+      if(inds[i].id===id)return inds[i];
+    }
+  }
+  return null;
+}
+function renderIndicators(){
+  var panel=document.getElementById('panel-indicadores');
+  if(!panel)return;
+  var k=LEVEL_KEYS[state.level];
+  var html='<div class="card"><div class="card-hd"><span class="dot" style="background:var(--dc)"></span>Indicadores de Vulnerabilidade Sismica</div>';
+  var dims=Object.keys(DIMS_IVST);
+  for(var di=0;di<dims.length;di++){
+    var dim=dims[di];
+    var dimInfo=DIMS_IVST[dim];
+    var inds=IND_IVST[dim]||[];
+    var dimScore=calcDimScore(dim);
+    html+='<div class="dh" style="--dc:'+dimInfo.cor+'"><div class="di" style="background:'+dimInfo.cor+'">'+dimInfo.icone+'</div><div><div class="dt-lbl">'+dimInfo.nome+'</div><div class="ds">'+inds.length+' indicadores'+(dimScore!==null?' | Score: '+dimScore.toFixed(2)+' | '+RL[riskBand(dimScore)]:'')+'</div></div></div>';
+    for(var i=0;i<inds.length;i++){
+      var ind=inds[i];
+      var d=state.data[ind.id]||{};
+      var v=d['val_'+k];
+      var man=d['manual_'+k];
+      var autoR=autoRisk(ind,v);
+      var displayR=man!==null&&man!==undefined&&man!==''?Number(man):(autoR!==null?autoR:(d['risk_'+k]||null));
+      var hasData=v!==undefined&&v!==null&&v!=='';
+      var riskLabel=displayR!==null?RL[displayR]:'';
+      var riskClass=displayR!==null?RC[displayR]:'';
+      html+='<div class="ic'+(hasData?' has':'')+'" id="ic-'+ind.id+'">'+
+        '<div class="ih" onclick="toggleIC(\''+ind.id+'\')">'+
+          '<span class="inum" style="background:'+dimInfo.cor+'">'+(i+1)+'</span>'+
+          '<div><div class="iname">'+ind.nome+'</div><div class="idesc">'+ind.unidade+' | '+ind.fonte+'</div></div>'+
+          '<div class="ipills">'+(displayR!==null?'<span class="pl '+riskClass+'">'+riskLabel+'</span>':'')+'<span class="pl pl-base">'+ind.fonte+'</span></div>'+
+          '<span class="ichev">v</span>'+
+        '</div>'+
+        '<div class="ib">'+
+          '<div class="vblock">'+
+            '<div class="vt">Valores e Classificacao</div>'+
+            '<div class="vg">'+
+              '<div class="vf"><label>Valor ('+state.level+')</label><input type="number" step="any" id="v-'+ind.id+'" value="'+(v!==undefined&&v!==null?v:'')+'" onchange="onValChange(\''+ind.id+'\')"/></div>'+
+              '<div class="vf"><label>Risco 1-5</label><select id="r-'+ind.id+'" onchange="onRiskChange(\''+ind.id+'\')">'+
+                '<option value="">Auto</option>';
+      for(var rx=1;rx<=5;rx++){
+        html+='<option value="'+rx+'"'+(man!==null&&man!==undefined&&Number(man)===rx?' selected':'')+'>'+rx+' - '+RL[rx]+'</option>';
+      }
+      html+='</select></div>'+
+            '</div>'+
+            '<div style="margin-top:8px;font-size:11px;color:var(--t2)">'+ind.desc+' | Referencia nacional: '+ind.nat+' | Fonte: '+ind.fonte+'</div>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+    }
+  }
+  html+='</div>';
+  panel.innerHTML=html;
+}
+
+function toggleIC(id){
+  var el=document.getElementById('ic-'+id);
+  if(el)el.classList.toggle('open');
+}
+
+function onValChange(id){
+  var el=document.getElementById('v-'+id);
+  if(!el)return;
+  var k=LEVEL_KEYS[state.level];
+  if(!state.data[id])state.data[id]={};
+  var d=state.data[id];
+  var val=el.value;
+  d['val_'+k]=val!==''?Number(val):null;
+  var ind=findIndicator(id);
+  if(ind){
+    var mankey='manual_'+k;
+    if((d[mankey]===null||d[mankey]===undefined||d[mankey]==='')&&d['val_'+k]!==null){
+      d['risk_'+k]=autoRisk(ind,d['val_'+k]);
+    }
+  }
+  autoSave();
+  renderIndicators();
+  renderScore();
+  updateTopbar();
+}
+
+function onRiskChange(id){
+  var el=document.getElementById('r-'+id);
+  if(!el)return;
+  var k=LEVEL_KEYS[state.level];
+  if(!state.data[id])state.data[id]={};
+  var d=state.data[id];
+  d['manual_'+k]=el.value!==''?el.value:null;
+  autoSave();
+  renderIndicators();
+  renderScore();
+  updateTopbar();
+}
+function renderScore(){
+  var panel=document.getElementById('panel-score');
+  if(!panel)return;
+  var score=calcGlobalScore();
+  var band=riskBand(score);
+  var prog=calcProgress();
+  var t=state.terr;
+  var place=state.level==='freguesia'?(t.freguesia||t.municipio||'---'):(t.municipio||'---');
+  var html='';
+  if(score!==null){
+    var bandColor=CC[band]||'#3b82f6';
+    html+='<div class="card">'+
+      '<div class="score-hero">'+
+        '<div class="score-ey">IVST - '+(state.level==='freguesia'?'Freguesia':'Concelho')+'</div>'+
+        '<div class="score-place">'+escHtml(place)+'</div>'+
+        '<div class="score-row">'+
+          '<div class="ring-wrap">'+
+            '<svg width="110" height="110" viewBox="0 0 110 110">'+
+              '<circle class="ring-bg" cx="55" cy="55" r="46"/>'+
+              '<circle class="ring-fg" cx="55" cy="55" r="46" stroke="'+bandColor+'" stroke-dasharray="289" stroke-dashoffset="'+(289*(1-score/5))+'"/>'+
+            '</svg>'+
+            '<div class="ring-txt"><span class="ring-n" style="color:'+bandColor+'">'+score.toFixed(2)+'</span><span class="ring-mx">/ 5</span></div>'+
+          '</div>'+
+          '<div class="score-right">'+
+            '<div class="score-band" style="background:'+bandColor+'20;border-color:'+bandColor+';color:'+bandColor+'">'+RL[band]+' - Banda '+band+'</div>'+
+            '<div class="score-stats">'+
+              '<div class="ss"><div class="ss-v">'+prog.filled+'</div><div class="ss-l">Indicadores preenchidos</div></div>'+
+              '<div class="ss"><div class="ss-v">'+prog.total+'</div><div class="ss-l">Total indicadores</div></div>'+
+              '<div class="ss"><div class="ss-v">'+(prog.total?Math.round(prog.filled/prog.total*100):0)+'%</div><div class="ss-l">Progresso</div></div>'+
+            '</div>'+
+          '</div>'+
+        '</div>'+
+      '</div></div>';
+
+    html+='<div class="card"><div class="card-hd"><span class="dot" style="background:var(--de)"></span>Score por Dimensao</div>';
+    var dims=Object.keys(DIMS_IVST);
+    for(var di=0;di<dims.length;di++){
+      var dim=dims[di];
+      var di2=DIMS_IVST[dim];
+      var ds=calcDimScore(dim);
+      var db=riskBand(ds);
+      html+='<div class="dp"><span class="dp-ico">'+di2.icone+'</span><span class="dp-lbl">'+di2.nome+'</span>'+
+        '<div class="dp-track"><div class="dp-fill" style="width:'+(ds!==null?ds/5*100:0)+'%;background:'+di2.cor+'"><span class="dp-pct">'+(ds!==null?ds.toFixed(1):'--')+'</span></div></div>'+
+        '<span class="dp-r" style="color:'+(CC[db]||'var(--t2)')+'">'+(RL[db]||'--')+'</span></div>';
+    }
+    html+='</div>';
+
+    html+='<div class="card"><div class="card-hd"><span class="dot" style="background:var(--df)"></span>Tabela de Indicadores</div>'+
+      '<div class="dt-wrap"><table class="dt"><tr><th>Dim</th><th>Indicador</th><th>Valor</th><th>Risco</th><th>Classificacao</th><th>Fonte</th></tr>';
+    var k=LEVEL_KEYS[state.level];
+    for(var di=0;di<dims.length;di++){
+      var inds=IND_IVST[dims[di]];
+      for(var i=0;i<inds.length;i++){
+        var ind=inds[i];
+        var d=state.data[ind.id];
+        var val='---',risk='---',rclass='';
+        if(d){
+          var v=d['val_'+k];
+          var man=d['manual_'+k];
+          var autoR=autoRisk(ind,v);
+          var r=man!==null&&man!==undefined&&man!==''?Number(man):(autoR!==null?autoR:(d['risk_'+k]||null));
+          if(v!==null&&v!==undefined&&v!=='')val=v;
+          if(r!==null){risk=r;rclass=RC[r];}
+        }
+        html+='<tr><td><span style="color:'+DIMS_IVST[dims[di]].cor+'">'+dims[di]+'</span></td><td>'+ind.nome+'</td><td>'+val+'</td><td>'+(risk!=='---'?'<span class="dbadge '+rclass+'">'+risk+'</span>':'---')+'</td><td>'+(risk!=='---'?RL[risk]:'---')+'</td><td>'+ind.fonte+'</td></tr>';
+      }
+    }
+    html+='</table></div></div>';
+    html+='<div class="tab-actions"><button class="btn-xl btn-report" onclick="openReport()">Relatorio PDF</button><button class="btn-xl btn-excel" onclick="exportExcel()">Exportar Excel</button></div>';
+  }else{
+    html='<div class="card"><div class="empty"><div class="ei">Vazia</div><h3>Sem dados ainda</h3><p>Preencha os indicadores no separador Indicadores.</p></div></div>';
+  }
+  panel.innerHTML=html;
+  updateTopbar();
+}
+
+function updateTopbar(){
+  var sc=document.getElementById('tbar-score');
+  var sv=document.getElementById('tbar-sv');
+  var pl=document.getElementById('pb-lbl');
+  var pf=document.getElementById('pb-fill');
+  var score=calcGlobalScore();
+  var prog=calcProgress();
+  if(score!==null&&sc){sc.classList.add('show');if(sv)sv.textContent=score.toFixed(2);}
+  else if(sc)sc.classList.remove('show');
+  if(pl)pl.textContent=prog.filled+'/'+prog.total;
+  if(pf)pf.style.width=prog.total?(prog.filled/prog.total*100)+'%':'0%';
+}
+function renderCruzamento(){
+  var panel=document.getElementById('panel-cruzamento');
+  if(!panel)return;
+  var ivst=calcGlobalScore();
+  var ivstBand=riskBand(ivst);
+  var ivs=state.ivs_score!==null?Number(state.ivs_score):null;
+  var ivsBand=state.ivs_band!==null?Number(state.ivs_band):null;
+  var result=null;
+  if(ivst!==null&&ivs!==null){
+    var raw=Math.sqrt(ivst*ivs);
+    result={score:raw,band:riskBand(raw),classification:RL[riskBand(raw)]};
+  }
+
+  var html='<div class="card">'+
+    '<div class="card-hd"><span class="dot" style="background:var(--df)"></span>Cruzamento IVS x IVST</div>'+
+    '<div class="hint">O IVS Composto e calculado pela media geometrica: (IVS x IVST). Este metodo amplifica o efeito de valores extremos.</div>'+
+  '</div>'+
+
+  '<div class="card">'+
+    '<div class="cross-hd"><span class="ico">Import</span> Importar Dados do IVS</div>'+
+    '<div class="ivs-import-area" ondragover="event.preventDefault();this.classList.add(\'dragover\')" ondragleave="this.classList.remove(\'dragover\')" ondrop="onDropIVS(event)">'+
+      '<p>Arraste o ficheiro JSON do IVS ou <button class="btn-primary" onclick="document.getElementById(\'ivs-file\').click()">selecionar</button></p>'+
+      '<input type="file" id="ivs-file" accept=".json" style="display:none" onchange="loadIVSFile(this)"/>'+
+    '</div>'+
+  '</div>'+
+
+  '<div class="card">'+
+    '<div class="cross-hd"><span class="ico">Manual</span> Ou introduza manualmente</div>'+
+    '<div class="cross-row">'+
+      '<div class="cross-field"><label class="fl">Score IVS (1-5)</label><input type="number" step="0.01" min="1" max="5" id="ivs-input-score" value="'+(ivs!==null?ivs:'')+'" onchange="onIVSChange()"/></div>'+
+      '<div class="cross-field"><label class="fl">Banda IVS</label><select id="ivs-input-band" onchange="onIVSChange()">'+
+        '<option value="">---</option>';
+  for(var x=1;x<=5;x++){
+    html+='<option value="'+x+'"'+(ivsBand===x?' selected':'')+'>'+x+' - '+RL[x]+'</option>';
+  }
+  html+='</select></div></div></div>'+
+
+  '<div class="card">'+
+    '<div class="cross-hd"><span class="ico">IVST</span> Score Atual IVST</div>'+
+    '<div class="cross-row">'+
+      '<div class="cross-field"><label class="fl">Score IVST</label><div style="font-family:monospace;font-size:24px;font-weight:600;color:'+(CC[ivstBand]||'var(--t1)')+'">'+(ivst!==null?ivst.toFixed(2):'---')+'</div></div>'+
+      '<div class="cross-field"><label class="fl">Banda IVST</label><div style="font-size:14px;font-weight:700;color:'+(CC[ivstBand]||'var(--t2)')+'">'+(ivst!==null?RL[ivstBand]+' ('+ivstBand+')':'---')+'</div></div>'+
+    '</div></div>';
+
+  if(result!==null){
+    html+='<div class="cross-result show">'+
+      '<div class="cross-hd"><span class="ico">Resultado</span> IVS Composto</div>'+
+      '<div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">'+
+        '<div><div class="cross-rscore" style="color:'+CC[result.band]+'">'+result.score.toFixed(2)+'</div><div class="cross-rbadge" style="background:'+CC[result.band]+'20;border:1px solid '+CC[result.band]+';color:'+CC[result.band]+'">'+result.classification+' - Banda '+result.band+'</div></div>'+
+        '<div style="flex:1">'+
+          '<div style="display:flex;gap:16px;flex-wrap:wrap">'+
+            '<div class="ss"><div class="ss-v">'+ivst.toFixed(2)+'</div><div class="ss-l">IVST</div></div>'+
+            '<div class="ss"><div class="ss-v">'+ivs.toFixed(2)+'</div><div class="ss-l">IVS</div></div>'+
+            '<div class="ss"><div class="ss-v" style="color:'+CC[result.band]+'">'+result.score.toFixed(2)+'</div><div class="ss-l">Composto</div></div>'+
+          '</div>'+
+        '</div>'+
+      '</div></div>'+
+      '<div class="card">'+
+        '<div class="cross-hd"><span class="ico">Matriz</span> Matriz de Risco 5x5</div>'+
+        '<div class="cross-matrix">';
+    for(var i=1;i<=5;i++){
+      for(var j=1;j<=5;j++){
+        var mr=riskBand(Math.sqrt(i*j));
+        var active=(result.band===mr)?' active':'';
+        html+='<div class="cross-cell'+active+'" style="background:'+CC[mr]+'30;color:'+CC[mr]+'">'+mr+'</div>';
+      }
+    }
+    html+='</div><div style="font-size:10px;color:var(--t3);margin-top:6px;text-align:center">Celula destacada = posicao atual</div></div>';
+  }else if(ivst!==null){
+    html+='<div class="card"><div style="text-align:center;padding:20px;color:var(--t2)">Introduza o score IVS para calcular o resultado composto.</div></div>';
+  }else{
+    html+='<div class="card"><div style="text-align:center;padding:20px;color:var(--t2)">Preencha os indicadores IVST e importe o IVS.</div></div>';
+  }
+  panel.innerHTML=html;
+}
+
+function onIVSChange(){
+  var s=document.getElementById('ivs-input-score');
+  var b=document.getElementById('ivs-input-band');
+  state.ivs_score=s.value!==''?Number(s.value):null;
+  state.ivs_band=b.value!==''?Number(b.value):null;
+  autoSave();
+  renderCruzamento();
+}
+
+function onDropIVS(e){
+  e.preventDefault();
+  document.querySelector('.ivs-import-area').classList.remove('dragover');
+  if(e.dataTransfer.files[0])loadIVSFromFile(e.dataTransfer.files[0]);
+}
+
+function loadIVSFile(input){
+  if(input.files[0])loadIVSFromFile(input.files[0]);
+}
+
+function extractIVSRisks(dims, field){
+  var risks=[];
+  for(var di=0;di<dims.length;di++){
+    var dim=dims[di];
+    if(dim.inds && Array.isArray(dim.inds)){
+      for(var ii=0;ii<dim.inds.length;ii++){
+        var ind=dim.inds[ii];
+        var val=ind[field];
+        if(val!==undefined && val!==null && val!==''){
+          risks.push(Number(val));
+        }
+      }
+    }
+  }
+  return risks;
+}
+
+function loadIVSFromFile(file){
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var data=JSON.parse(e.target.result);
+      var ivsScore=null;
+      var ivsBand=null;
+
+      // Format 1: IVS session (dims array with risco per indicator)
+      if(data.dims && Array.isArray(data.dims)){
+        var risks=extractIVSRisks(data.dims,'risco');
+        if(risks.length===0)risks=extractIVSRisks(data.dims,'riscoMun');
+        if(risks.length===0)risks=extractIVSRisks(data.dims,'riscoDist');
+        if(risks.length>0){
+          var sum=0;
+          for(var ri=0;ri<risks.length;ri++)sum+=risks[ri];
+          ivsScore=sum/risks.length;
+          ivsBand=riskBand(ivsScore);
+
+          if(data.terr){
+            if(data.terr.nome)state.terr.nome=data.terr.nome;
+            if(data.terr.notas)state.terr.notas=data.terr.notas;
+          }
+        }
+      }
+      // Format 2: Direct ivs_score field
+      else if(data.ivs_score!==undefined){
+        ivsScore=data.ivs_score;
+        ivsBand=data.ivs_band!==undefined?data.ivs_band:riskBand(ivsScore);
+      }
+      // Format 3: Nested state object
+      else if(data.state){
+        if(data.state.ivsScore!==undefined)ivsScore=data.state.ivsScore;
+        if(data.state.ivsBand!==undefined)ivsBand=data.state.ivsBand;
+      }
+      // Format 4: IVS flat object with risco fields (alternative IVS export format)
+      else {
+        var risks=[];
+        for(var key in data){
+          if(data.hasOwnProperty(key) && typeof data[key]==='object' && data[key]!==null){
+            var obj=data[key];
+            var val=obj.risco!==undefined?obj.risco:(obj.riscoMun!==undefined?obj.riscoMun:(obj.riscoDist!==undefined?obj.riscoDist:null));
+            if(val!==null && val!==''){
+              risks.push(Number(val));
+            }
+          }
+        }
+        if(risks.length>0){
+          var sum=0;
+          for(var ri=0;ri<risks.length;ri++)sum+=risks[ri];
+          ivsScore=sum/risks.length;
+          ivsBand=riskBand(ivsScore);
+        }
+      }
+
+      if(ivsScore!==null){
+        state.ivs_score=ivsScore;
+        state.ivs_band=ivsBand;
+        var elScore=document.getElementById('ivs-input-score');
+        if(elScore)elScore.value=ivsScore.toFixed(2);
+        var elBand=document.getElementById('ivs-input-band');
+        if(elBand)elBand.value=String(ivsBand);
+        autoSave();
+        renderCruzamento();
+      }else{
+        alert('Nao foram encontrados dados do IVS no ficheiro. Verifique se e um ficheiro de sessao do IVS valido.');
+      }
+    }catch(err){
+      alert('Erro ao ler ficheiro: formato invalido.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function openReport(){
+  var body=document.getElementById('modal-body');
+  var score=calcGlobalScore();
+  var band=riskBand(score);
+  var t=state.terr;
+  var place=state.level==='freguesia'?(t.freguesia||t.municipio||'---'):(t.municipio||'---');
+  var html='<div style="font-family:Syne,sans-serif;font-size:22px;font-weight:800;color:var(--acc);margin-bottom:4px">IVST Oliva&Oliveira</div>'+
+    '<div style="font-size:12px;color:var(--t2);margin-bottom:20px">Relatorio de Vulnerabilidade Sismica do Territorio</div>';
+
+  html+='<div style="margin-bottom:22px"><h3 style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;border-bottom:1px solid var(--b1);padding-bottom:6px;margin-bottom:12px">Identificacao do Territorio</h3>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+      '<div style="background:var(--s2);border-radius:7px;padding:9px 12px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--t2)">Nivel</div><div style="font-size:13px;font-weight:600">'+(state.level==='freguesia'?'Freguesia':'Concelho')+'</div></div>'+
+      '<div style="background:var(--s2);border-radius:7px;padding:9px 12px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--t2)">Territorio</div><div style="font-size:13px;font-weight:600">'+escHtml(place)+'</div></div>'+
+      (t.distrito?'<div style="background:var(--s2);border-radius:7px;padding:9px 12px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--t2)">Distrito</div><div style="font-size:13px;font-weight:600">'+escHtml(t.distrito)+'</div></div>':'')+
+      (t.municipio?'<div style="background:var(--s2);border-radius:7px;padding:9px 12px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--t2)">Concelho</div><div style="font-size:13px;font-weight:600">'+escHtml(t.municipio)+'</div></div>':'')+
+      (t.nuts2?'<div style="background:var(--s2);border-radius:7px;padding:9px 12px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--t2)">NUTS II</div><div style="font-size:13px;font-weight:600">'+escHtml(t.nuts2)+'</div></div>':'')+
+      (t.nuts3?'<div style="background:var(--s2);border-radius:7px;padding:9px 12px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--t2)">NUTS III</div><div style="font-size:13px;font-weight:600">'+escHtml(t.nuts3)+'</div></div>':'')+
+      (t.area?'<div style="background:var(--s2);border-radius:7px;padding:9px 12px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--t2)">Area</div><div style="font-size:13px;font-weight:600">'+t.area+' km2</div></div>':'')+
+      (t.pop?'<div style="background:var(--s2);border-radius:7px;padding:9px 12px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--t2)">Populacao</div><div style="font-size:13px;font-weight:600">'+t.pop+'</div></div>':'')+
+    '</div></div>';
+
+  var bandColor=CC[band]||'var(--acc)';
+  html+='<div style="margin-bottom:22px"><h3 style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;border-bottom:1px solid var(--b1);padding-bottom:6px;margin-bottom:12px">Score de Vulnerabilidade Sismica</h3>'+
+    '<div style="background:var(--s2);border-radius:10px;padding:16px 20px;border-left:4px solid '+bandColor+';display:flex;align-items:center;gap:20px">'+
+      '<div style="font-family:monospace;font-size:32px;font-weight:600;color:'+bandColor+'">'+(score!==null?score.toFixed(2):'---')+'</div>'+
+      '<div><h4 style="font-family:Syne,sans-serif;font-size:15px;font-weight:800">'+(score!==null?RL[band]+' (Banda '+band+')':'Sem dados')+'</h4><p style="font-size:12px;color:var(--t2)">Escala 1 (Muito Baixa) a 5 (Muito Alta)</p></div>'+
+    '</div></div>';
+
+  html+='<div style="margin-bottom:22px"><h3 style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;border-bottom:1px solid var(--b1);padding-bottom:6px;margin-bottom:12px">Score por Dimensao</h3>';
+  var dims=Object.keys(DIMS_IVST);
+  for(var di=0;di<dims.length;di++){
+    var dim=dims[di];
+    var ds=calcDimScore(dim);
+    var dimColor=DIMS_IVST[dim].cor;
+    html+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:11px;font-weight:600;width:160px">'+DIMS_IVST[dim].icone+' '+DIMS_IVST[dim].nome+'</span>'+
+      '<div style="flex:1;height:12px;background:var(--b1);border-radius:5px;overflow:hidden"><div style="height:100%;border-radius:5px;width:'+(ds!==null?ds/5*100:0)+'%;background:'+dimColor+'"></div></div>'+
+      '<span style="font-size:11px;font-weight:600;width:60px">'+(ds!==null?ds.toFixed(2):'---')+'</span></div>';
+  }
+  html+='</div>';
+
+  html+='<div style="margin-bottom:22px"><h3 style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;border-bottom:1px solid var(--b1);padding-bottom:6px;margin-bottom:12px">Cruzamento IVS x IVST</h3>';
+  var ivs=state.ivs_score;
+  if(ivs!==null&&score!==null){
+    var comb=Math.sqrt(ivs*score);
+    var cb=riskBand(comb);
+    html+='<table style="width:100%;border-collapse:collapse;font-size:11px">'+
+      '<tr><th style="background:var(--s3);padding:7px 10px;text-align:left;font-size:9px;font-weight:700">Indice</th><th style="background:var(--s3);padding:7px 10px;text-align:left;font-size:9px;font-weight:700">Score</th><th style="background:var(--s3);padding:7px 10px;text-align:left;font-size:9px;font-weight:700">Banda</th><th style="background:var(--s3);padding:7px 10px;text-align:left;font-size:9px;font-weight:700">Classificacao</th></tr>'+
+      '<tr><td style="padding:6px 10px;border-bottom:1px solid var(--b1)">IVS (Social)</td><td style="padding:6px 10px;border-bottom:1px solid var(--b1)">'+ivs.toFixed(2)+'</td><td style="padding:6px 10px;border-bottom:1px solid var(--b1)">'+(state.ivs_band||riskBand(ivs))+'</td><td style="padding:6px 10px;border-bottom:1px solid var(--b1)">'+RL[state.ivs_band||riskBand(ivs)]+'</td></tr>'+
+      '<tr><td style="padding:6px 10px;border-bottom:1px solid var(--b1)">IVST (Sismico)</td><td style="padding:6px 10px;border-bottom:1px solid var(--b1)">'+score.toFixed(2)+'</td><td style="padding:6px 10px;border-bottom:1px solid var(--b1)">'+band+'</td><td style="padding:6px 10px;border-bottom:1px solid var(--b1)">'+RL[band]+'</td></tr>'+
+      '<tr><td style="padding:6px 10px;font-weight:700">IVS Composto</td><td style="padding:6px 10px;font-weight:700">'+comb.toFixed(2)+'</td><td style="padding:6px 10px;font-weight:700">'+cb+'</td><td style="padding:6px 10px;font-weight:700">'+RL[cb]+'</td></tr>'+
+    '</table>';
+  }else{
+    html+='<p style="font-size:12px;color:var(--t2)">Importe o IVS para ver o cruzamento.</p>';
+  }
+  html+='</div>'+
+    '<div style="margin-top:24px;padding-top:14px;border-top:1px solid var(--b1);font-size:10px;color:var(--t3);text-align:center">IVST Oliva&Oliveira | Modelo Hibrido | Cutter | Tierney | UNDRR | OCDE<br>Gerado em '+new Date().toLocaleDateString('pt-PT')+'</div>';
+
+  body.innerHTML=html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+function closeConfirm(){document.getElementById('confirm-overlay').classList.remove('open');}
+function exportExcel(){
+  var score=calcGlobalScore();
+  var band=riskBand(score);
+  var t=state.terr;
+  var k=LEVEL_KEYS[state.level];
+  var place=state.level==='freguesia'?(t.freguesia||t.municipio||'territorio'):(t.municipio||'territorio');
+
+  if(typeof XLSX==='undefined'){
+    alert('Biblioteca XLSX nao carregada. Verifique a internet.');
+    return;
+  }
+
+  var wb=XLSX.utils.book_new();
+
+  var ws1=XLSX.utils.aoa_to_sheet([
+    ['Territorio','Valor'],
+    ['Nivel',state.level==='freguesia'?'Freguesia':'Concelho'],
+    ['Distrito',t.distrito||''],
+    ['Concelho',t.municipio||''],
+    ['Freguesia',t.freguesia||''],
+    ['NUTS II',t.nuts2||''],
+    ['NUTS III',t.nuts3||''],
+    ['Area (km2)',t.area||''],
+    ['Populacao',t.pop||''],
+    ['Designacao',t.nome||''],
+    ['Notas',t.notas||'']
+  ]);
+  XLSX.utils.book_append_sheet(wb,ws1,'Territorio');
+
+  var rows=[['Dimensao','Codigo','Indicador','Unidade','Fonte','Valor','Risco','Classificacao']];
+  var dims=Object.keys(IND_IVST);
+  for(var di=0;di<dims.length;di++){
+    var inds=IND_IVST[dims[di]];
+    for(var i=0;i<inds.length;i++){
+      var ind=inds[i];
+      var d=state.data[ind.id]||{};
+      var v=d['val_'+k];
+      var man=d['manual_'+k];
+      var autoR=autoRisk(ind,v);
+      var r=man!==null&&man!==undefined&&man!==''?Number(man):(autoR!==null?autoR:(d['risk_'+k]||''));
+      rows.push([dims[di],ind.id,ind.nome,ind.unidade,ind.fonte,
+        v!==undefined&&v!==null?v:'',
+        r!==''?r:'',
+        r!==''?RL[r]:''
+      ]);
+    }
+  }
+  var ws2=XLSX.utils.aoa_to_sheet(rows);
+  XLSX.utils.book_append_sheet(wb,ws2,'Indicadores');
+
+  var scoreRows=[['Metrica','Valor']];
+  scoreRows.push(['Score IVST',score!==null?score.toFixed(4):'']);
+  scoreRows.push(['Banda',band||'']);
+  scoreRows.push(['Classificacao',band?RL[band]:'']);
+  var p=calcProgress();
+  scoreRows.push(['Indicadores preenchidos',p.filled+'/'+p.total]);
+  for(var di=0;di<dims.length;di++){
+    var ds=calcDimScore(dims[di]);
+    scoreRows.push([dims[di]+' - '+DIMS_IVST[dims[di]].nome,ds!==null?ds.toFixed(4):'']);
+  }
+  var ws3=XLSX.utils.aoa_to_sheet(scoreRows);
+  XLSX.utils.book_append_sheet(wb,ws3,'Score IVST');
+
+  var ivsScore=state.ivs_score;
+  var ivstScore=calcGlobalScore();
+  var crossRows=[['Indice','Score','Banda','Classificacao']];
+  crossRows.push(['IVST',ivstScore!==null?ivstScore.toFixed(4):'',band||'',band?RL[band]:'']);
+  if(ivsScore!==null){
+    crossRows.push(['IVS (importado)',ivsScore.toFixed(4),state.ivs_band||riskBand(ivsScore),RL[state.ivs_band||riskBand(ivsScore)]]);
+    if(ivstScore!==null){
+      var comb=Math.sqrt(ivsScore*ivstScore);
+      var cb=riskBand(comb);
+      crossRows.push(['IVS Composto',comb.toFixed(4),cb,RL[cb]]);
+    }
+  }
+  var ws4=XLSX.utils.aoa_to_sheet(crossRows);
+  XLSX.utils.book_append_sheet(wb,ws4,'Cruzamento');
+
+  var safe=place.replace(/[^a-zA-Z0-9]/g,'_');
+  XLSX.writeFile(wb,'IVST_'+safe+'_'+new Date().toISOString().slice(0,10)+'.xlsx');
+}
+
+function toggleTheme(){
+  document.body.classList.toggle('light');
+  var btn=document.getElementById('btn-theme');
+  if(btn)btn.textContent=document.body.classList.contains('light')?'L':'D';
+  localStorage.setItem('ivst_theme',document.body.classList.contains('light')?'light':'dark');
+}
+
+function autoSave(){
+  try{
+    var s={level:state.level,terr:state.terr,data:state.data,ivs_score:state.ivs_score,ivs_band:state.ivs_band};
+    localStorage.setItem('ivst_session',JSON.stringify(s));
+  }catch(e){}
+}
+
+function tryRestore(){
+  try{
+    var raw=localStorage.getItem('ivst_session');
+    if(raw){
+      var s=JSON.parse(raw);
+      if(s.level)state.level=s.level;
+      if(s.terr)Object.assign(state.terr,s.terr);
+      if(s.data)state.data=s.data;
+      if(s.ivs_score!==undefined)state.ivs_score=s.ivs_score;
+      if(s.ivs_band!==undefined)state.ivs_band=s.ivs_band;
+    }
+  }catch(e){}
+}
+
+function saveSession(){
+  autoSave();
+  try{
+    var s={level:state.level,terr:state.terr,data:state.data,ivs_score:state.ivs_score,ivs_band:state.ivs_band};
+    var blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    var place=state.terr.freguesia||state.terr.municipio||'sessao';
+    a.download='IVST_'+place+'_'+new Date().toISOString().slice(0,10)+'.json';
+    a.click();
+  }catch(e){}
+}
+
+function loadSession(input){
+  var file=input.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var s=JSON.parse(e.target.result);
+      if(s.level)state.level=s.level;
+      if(s.terr)Object.assign(state.terr,s.terr);
+      if(s.data)state.data=s.data;
+      if(s.ivs_score!==undefined)state.ivs_score=s.ivs_score;
+      if(s.ivs_band!==undefined)state.ivs_band=s.ivs_band;
+      autoSave();
+      renderAll();
+    }catch(err){alert('Erro ao carregar sessao.');}
+  };
+  reader.readAsText(file);
+}
+
+function clearAll(){
+  if(!confirm('Tem a certeza? Esta acao nao pode ser desfeita.'))return;
+  state.data={};
+  state.ivs_score=null;
+  state.ivs_band=null;
+  state.terr={distrito:'',municipio:'',freguesia:'',nuts2:'',nuts3:'',area:'',pop:'',nome:'',notas:''};
+  autoSave();
+  renderAll();
+}
+
+function init(){
+  var th=localStorage.getItem('ivst_theme');
+  if(th==='light'||(th===null&&window.matchMedia('(prefers-color-scheme:light)').matches)){
+    document.body.classList.add('light');
+    var btn=document.getElementById('btn-theme');
+    if(btn)btn.textContent='L';
+  }else{
+    var btn=document.getElementById('btn-theme');
+    if(btn)btn.textContent='D';
+  }
+
+  tryRestore();
+  renderTabs();
+
+  var content=document.getElementById('content');
+  var panels=['territorio','indicadores','score','cruzamento'];
+  var panelHtml='';
+  for(var i=0;i<panels.length;i++){
+    panelHtml+='<div class="panel'+(i===0?' on':'')+'" id="panel-'+panels[i]+'"></div>';
+  }
+  content.innerHTML=panelHtml;
+
+  renderAll();
+
+  var sb=document.createElement('div');
+  sb.innerHTML='<div style="position:fixed;bottom:0;left:0;right:0;z-index:180;background:rgba(13,17,23,.97);border-top:1px solid var(--b1);padding:8px 20px;display:flex;align-items:center;gap:10px">'+
+    '<span style="font-size:11px;color:var(--t2);flex:1" id="sb-status">Auto-guardando...</span>'+
+    '<button style="padding:7px 16px;background:var(--acc);border:none;border-radius:7px;color:#fff;font-size:12px;font-weight:700;cursor:pointer" onclick="saveSession()">Guardar</button>'+
+    '<label style="padding:7px 14px;background:transparent;border:1px solid var(--b2);border-radius:7px;color:var(--t2);font-size:12px;font-weight:600;cursor:pointer">Carregar<input type="file" accept=".json" style="display:none" onchange="loadSession(this)"/></label>'+
+    '<button style="padding:7px 14px;background:transparent;border:1px solid var(--b2);border-radius:7px;color:var(--t2);font-size:12px;font-weight:600;cursor:pointer" onclick="clearAll()">Limpar</button>'+
+    '</div>';
+  document.body.appendChild(sb);
+
+  setInterval(autoSave,5000);
+}
+
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
